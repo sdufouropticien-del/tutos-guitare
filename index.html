@@ -63,6 +63,8 @@ html{scroll-padding-top:calc(var(--hh) + 16px)}
 #tap:focus-visible{outline-offset:-4px}
 #snd{inset:auto auto 12px 12px;width:auto;height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;border-radius:9999px;background:rgba(11,15,25,.8);border:1px solid var(--line);font-size:14px;font-weight:600;pointer-events:none}
 #snd svg{width:18px;height:18px}
+#fcw iframe{width:100%;height:100%;border:0;display:block;background:#000}
+#fopen{position:absolute;top:8px;right:8px;height:36px;padding:0 14px;font-size:14px;border-radius:9999px}
 #out{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:linear-gradient(to top,rgba(11,15,25,.85),rgba(11,15,25,.35))}
 #out small{max-width:34ch;color:#fff;font-size:14px;line-height:1.4;text-shadow:0 1px 4px #000}
 #out .b1 svg{fill:currentColor}
@@ -93,6 +95,7 @@ html{scroll-padding-top:calc(var(--hh) + 16px)}
 <g stroke="#F1ECE2" stroke-linecap="round"><path d="M174 130H700" stroke-width="3.4" stroke="#D8B878"/><path d="M174 150H700" stroke-width="3" stroke="#D8B878"/><path d="M174 170H700" stroke-width="2.5" stroke="#D8B878"/><path d="M174 190H700" stroke-width="2"/><path d="M174 210H700" stroke-width="1.6"/><path d="M174 230H700" stroke-width="1.3"/></g></svg>
 <img id="thumb" alt="" hidden>
 <div id="ytw" hidden><div id="yt"></div></div>
+<div id="fcw" hidden><iframe id="fcf" src="about:blank" title="Vidéo Facebook de la leçon" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><a id="fopen" class="b2" target="_blank" rel="noopener">Ouvrir la vidéo</a></div>
 <button id="tap" hidden aria-label="Remettre le son de l’extrait"></button>
 <span id="snd" hidden></span>
 <div id="out" hidden><a id="open" class="b1" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Ouvrir la vidéo</a><small id="why"></small></div>
@@ -197,8 +200,7 @@ const EXTRAITS={
 '2018294482129037':["HV1CMDhemt0", 55, 98, "la montée de l’orgue"],
 '1189933179701307':["WDwNiFd-zco", 15, 55, "l’entrée de la mélodie"],
 '1932094387714278':["l86FZBH4Rq4", 0, 35, "le thème"],
-'1732173857983110':["-GUCdyWLyV8", 0, 40, "les arpèges"],
-'https://www.youtube.com/watch?v=lqLHXUyJcNI':["lqLHXUyJcNI", null, null, ""]
+'1732173857983110':["-GUCdyWLyV8", 0, 40, "les arpèges"]
 };
 const BASE=[
 [BL,'Boom Boom (John Lee Hooker)','Anartact Guitar Lessons','1475543231353817'],
@@ -268,7 +270,9 @@ const ytId=s=>{s=String(s||'').trim();if(/^[\w-]{11}$/.test(s))return s;try{cons
 const secs=s=>{s=String(s??'').trim();if(!s)return null;if(!/^\d+(:\d{1,2}){0,2}$/.test(s))return NaN;return s.split(':').reduce((a,b)=>a*60+ +b,0)};
 const mmss=n=>n==null||n===''?'':Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 const list=()=>{const m=new Map(BASE.map(v=>[v.k,v]));for(const k in over)m.set(k,{...m.get(k),...over[k],k});return[...m.values()].filter(v=>!v.hidden&&v.title&&/^https:\/\//.test(v.url)).map(v=>({...v,cat:v.cat||'À classer',url:tidy(v.url)}))};
-const cats=l=>[...new Set([...TOP,...ORDER,...l.map(v=>v.cat)])].filter(c=>l.some(v=>v.cat===c));
+// Catégories triées : celles qui ont le plus d’extraits d’artistes originaux d’abord (à égalité, l’ordre d’origine).
+const cats=l=>{const C=[...new Set([...TOP,...ORDER,...l.map(v=>v.cat)])].filter(c=>l.some(v=>v.cat===c)),n=c=>l.filter(v=>v.cat===c&&ytId(v.youtube)).length;
+ return C.map((c,i)=>[c,i]).sort((a,b)=>n(b[0])-n(a[0])||a[1]-b[1]).map(x=>x[0])};
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const tint=c=>{const i=[...ORDER,...TOP].indexOf(c);return TINT[i<0?9+hash(c)%3:i]};
 const art=k=>{const f=68+hash(k)%30;return`linear-gradient(to top,rgba(11,15,25,.96) 0%,rgba(11,15,25,.96) 30%,rgba(11,15,25,0) 85%),radial-gradient(circle at ${Math.round(f*1.5)+3}px 22%,rgba(255,255,255,.24) 0 6px,rgba(255,255,255,0) 7px),repeating-linear-gradient(0deg,rgba(255,255,255,0) 0 23px,rgba(255,255,255,.24) 23px 24px),repeating-linear-gradient(90deg,rgba(11,15,25,0) 0 ${f}px,rgba(11,15,25,.72) ${f}px ${f+3}px)`};
@@ -283,12 +287,12 @@ function loadApi(){if(api!==null)return;if(window.YT?.Player){api=true;return}
  api=undefined;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
  const no=()=>{if(api===undefined){api=false;if(cur)play(cur,true)}};s.onerror=no;setTimeout(no,9000);
  window.onYouTubeIframeAPIReady=()=>{api=true;if(cur)play(cur,true)};document.head.appendChild(s)}
-function mode(m,why){const p=m==='play';$('ytw').hidden=!p;$('tap').hidden=!p;$('snd').hidden=!p;$('out').hidden=m!=='out';$('why').textContent=why||'';$('why').hidden=!why}
+function mode(m,why){const p=m==='play';$('ytw').hidden=!p;$('tap').hidden=!p;$('snd').hidden=!p;$('fcw').hidden=m!=='fb';if(m!=='fb'&&$('fcf').getAttribute('src')!=='about:blank')$('fcf').src='about:blank';$('out').hidden=m!=='out';$('why').textContent=why||'';$('why').hidden=!why}
 function pill(){const m=!P?.isMuted||P.isMuted();$('snd').innerHTML=I(m?OFF:ON)+(m?'Son coupé · clic ou M':'Son remis · M pour couper');$('tap').setAttribute('aria-label',m?'Remettre le son de l’extrait':'Couper le son de l’extrait')}
 function out(v,id,why){try{P?.stopVideo?.()}catch{}$('open').href=id?`https://www.youtube.com/watch?v=${id}${v.debut?'&t='+(v.debut|0)+'s':''}`:v.url;mode('out',why)}
 function play(v,force){if(!v||(!force&&cur&&cur.k===v.k&&cur.youtube===v.youtube&&cur.debut===v.debut&&cur.fin===v.fin))return;cur=v;
- const id=ytId(v.youtube),t=$('thumb'),s=id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:'';t.hidden=!id||t.dataset.bad===s;if(id){t.onerror=()=>{t.hidden=true;t.dataset.bad=s};if(t.getAttribute('src')!==s)t.src=s}
- if(!id)return out(v,'',src(v.url)==='Facebook'?'Les vidéos Facebook ne peuvent pas jouer dans la vedette.':'Pas d’extrait choisi pour cette vidéo.');
+ const id=ytId(v.youtube)||ytId(v.url),t=$('thumb'),s=id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:'';t.hidden=!id||t.dataset.bad===s;if(id){t.onerror=()=>{t.hidden=true;t.dataset.bad=s};if(t.getAttribute('src')!==s)t.src=s}
+ if(!id){if(/^https:\/\/www\.facebook\.com\/reel\//.test(v.url))return fb(v);return out(v,'',src(v.url)==='Facebook'?'Cette vidéo Facebook ne peut pas jouer dans la vedette.':'Cette vidéo ne peut pas jouer dans la vedette.')}
  if(bad.has(id))return out(v,id,bad.get?.(id));
  loadApi();if(api===false)return out(v,id,'Le lecteur YouTube ne peut pas se charger ici.');if(!api)return mode('wait');
  opts={videoId:id,startSeconds:+v.debut||0};if(+v.fin>(+v.debut||0))opts.endSeconds=+v.fin;
@@ -300,6 +304,10 @@ function play(v,force){if(!v||(!force&&cur&&cur.k===v.k&&cur.youtube===v.youtube
    onError:e=>{const c=e.data,i=opts?.videoId;bad.set(i,WHY[c]||'YouTube refuse de lire cette vidéo ici.');if(cur)out(cur,i,bad.get(i))}}})}
  else if(ready){P.mute();P.loadVideoById(opts);pill()}}
 bad=new Map();
+// Leçon Facebook sans extrait d’artiste : le lecteur officiel de Facebook joue le reel dans la vedette (rien n’est copié).
+function fb(v){try{P?.pauseVideo?.()}catch{}
+ const u='https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(v.url)+'&show_text=false&autoplay=true&width=560';
+ $('fopen').href=v.url;if($('fcf').getAttribute('src')!==u)$('fcf').src=u;mode('fb')}
 const live=()=>P&&ready&&!$('ytw').hidden;
 function sound(){if(!live())return;if(P.isMuted()){P.unMute();P.setVolume(100)}else P.mute();setTimeout(pill,60)}
 function pause(){if(!live())return;P.getPlayerState()===1?P.pauseVideo():P.playVideo()}
