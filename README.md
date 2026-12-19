@@ -8,7 +8,7 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 - **Espace** : lecture ou pause (quand la vedette a le focus).
 - **←** / **→** : reculer ou avancer de 10 secondes (quand la vedette a le focus).
 - **F** : plein écran.
-- Quand on descend, une petite bande sous l'en-tête garde la vidéo en vue; le **✕** la ferme, et le bouton **Vedette** la rouvre. Un clic sur la bande l'agrandit presque plein écran (une rangée de cartes rapetissée reste en bas); « Réduire », **Échap** ou un autre clic revient à la petite bande.
+- Quand on descend, une petite bande sous l'en-tête garde la vidéo en vue; le **✕** la ferme; elle revient quand on continue à défiler, ou tout de suite avec le bouton **Vedette**. Un clic sur la bande l'agrandit presque plein écran (une rangée de cartes rapetissée reste en bas); « Réduire », **Échap** ou un autre clic revient à la petite bande.
 - Si YouTube refuse de lire la vidéo ailleurs que chez lui (erreurs 101 ou 150), la vedette montre une image et un bouton « Ouvrir la vidéo ».
 - Une leçon sans extrait d'artiste joue elle-même dans la vedette : lecteur YouTube pour une leçon YouTube, lecteur officiel de Facebook pour un reel (il peut demander un clic sur Lire). Rien n'est téléchargé ni copié.
 - Les catégories sont triées : celles qui ont le plus d'extraits d'artistes originaux d'abord.

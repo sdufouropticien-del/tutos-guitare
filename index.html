@@ -348,12 +348,15 @@ const setGrand=g=>{grand0=g;mini()};
 function mini(){const g=document.body.classList.contains('grid-view'),would=!$('hero').hidden&&(g||$('hero').getBoundingClientRect().bottom<hdr.getBoundingClientRect().bottom+parseFloat(getComputedStyle(root).getPropertyValue('--bh'))+16);
  if(!would){band0=false;grand0=false}
  document.body.classList.toggle('mini',would&&!band0);document.body.classList.toggle('grand',would&&!band0&&grand0);document.body.classList.toggle('noband',band0);document.body.classList.toggle('canband',would)}
-$('breopen').onclick=()=>{band0=false;const v=(feat&&list().find(x=>x.k===feat))||cur;if(v){hero(v,true);play(v,true)}mini()};
+// Rouvrir la bande : bouton « Vedette », ou continuer à défiler après l’avoir fermée.
+let closeY=0;
+function reopen(){band0=false;const v=(feat&&list().find(x=>x.k===feat))||cur;if(v){hero(v,true);play(v,true)}mini()}
+$('breopen').onclick=reopen;
 $('bsmall').onclick=()=>setGrand(false);
 $('band').addEventListener('click',e=>{if(e.target.closest('a,button'))return;setGrand(!grand0)});
-$('bclose').onclick=()=>{band0=true;grand0=false;if($('fcf').getAttribute('src')!=='about:blank')$('fcf').src='about:blank';try{P?.pauseVideo?.()}catch{}mini()};
+$('bclose').onclick=()=>{band0=true;grand0=false;closeY=scrollY;if($('fcf').getAttribute('src')!=='about:blank')$('fcf').src='about:blank';try{P?.pauseVideo?.()}catch{}mini()};
 const hh=()=>{root.style.setProperty('--hh',hdr.offsetHeight+16+'px');mini()};
-new ResizeObserver(hh).observe(hdr);addEventListener('scroll',mini,{passive:true});addEventListener('resize',mini);
+new ResizeObserver(hh).observe(hdr);addEventListener('scroll',()=>{if(band0&&Math.abs(scrollY-closeY)>350)reopen();else mini()},{passive:true});addEventListener('resize',mini);
 const hoverTo=(k,ms)=>{clearTimeout(hT);hT=setTimeout(()=>{const v=list().find(x=>x.k===k);if(!v||$('hero').hidden||band0)return;feat=k;hero(v,true);play(v);mini()},ms)};
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('#rows .card');if(c&&!c.contains(e.relatedTarget))hoverTo(c.querySelector('.tile').dataset.k,350)});
 document.addEventListener('mouseout',e=>{const c=e.target.closest?.('#rows .card');if(c&&!c.contains(e.relatedTarget))clearTimeout(hT)});
