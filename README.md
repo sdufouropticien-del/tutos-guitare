@@ -1,23 +1,32 @@
 # Mes tutos de guitare
 
-Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y arrive au clavier), la vedette joue en boucle, son coupé, la meilleure partie de la chanson. Le lecteur est celui de YouTube (API IFrame officielle, adresse youtube-nocookie.com) : aucune vidéo n'est téléchargée ni copiée.
+Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y arrive au clavier), la vedette joue **la leçon, sans son**. Quand la bande s'agrandit, **la chanson de l'artiste** joue en trame sonore (sa meilleure partie, en boucle); s'il n'y en a pas, c'est le son de la leçon qui part. Les lecteurs sont ceux de YouTube (API IFrame officielle, adresse youtube-nocookie.com) et de Facebook : aucune vidéo n'est téléchargée ni copiée.
 
 ## Commandes
 
-- Clic sur la vedette ou touche **M** : remettre ou couper le son.
+- **Clic sur une tuile**, sur « Plein écran » ou sur un segment : la leçon s'ouvre en plein écran dans la page, avec son son et les commandes de YouTube (barre de progression, vitesse). **Échap**, **F** ou « Quitter le plein écran » pour revenir.
+- Clic sur la vedette du haut ou touche **M** : remettre ou couper le son.
 - **Espace** : lecture ou pause (quand la vedette a le focus).
 - **←** / **→** : reculer ou avancer de 10 secondes (quand la vedette a le focus).
-- **F** : plein écran.
 - Quand on descend, une petite bande sous l'en-tête garde la vidéo en vue; le **✕** la ferme; elle revient quand on continue à défiler, ou tout de suite avec le bouton **Vedette**. Un clic sur la bande l'agrandit presque plein écran (une rangée de cartes rapetissée reste en bas); « Réduire », **Échap** ou un autre clic revient à la petite bande.
-- Si YouTube refuse de lire la vidéo ailleurs que chez lui (erreurs 101 ou 150), la vedette montre une image et un bouton « Ouvrir la vidéo ».
-- Une leçon sans extrait d'artiste joue elle-même dans la vedette : lecteur YouTube pour une leçon YouTube, lecteur officiel de Facebook pour un reel (il peut demander un clic sur Lire). Rien n'est téléchargé ni copié.
-- Les catégories sont triées : celles qui ont le plus d'extraits d'artistes originaux d'abord.
+- Dans la grande bande, le bouton **Son** passe de la chanson de l'artiste au son du tuto, puis à « coupé ».
+- Si YouTube refuse de lire la leçon ailleurs que chez lui (erreurs 101 ou 150), la vedette montre le clip de l'artiste, sinon une image et un bouton « Ouvrir la vidéo ».
+- Un reel Facebook joue avec le lecteur officiel de Facebook. Un lien qui n'est pas une vidéo (partition, tablature) s'ouvre dans un nouvel onglet.
+- Les catégories sont triées : celles qui ont le plus de chansons d'artistes originaux d'abord.
 
-## Changer un extrait
+## Segments, étoiles et thermomètre
 
-Crayon d'une carte, puis « Extrait YouTube pour la vedette », « Début », « Fin » (par exemple 3:33) et « Nom du passage ». Les changements sont gardés dans le navigateur de l'appareil.
+- La bande montre les **segments** de la leçon : chacun est un bouton avec son moment de départ (un clic y mène, en plein écran) et une **étoile** à cocher quand il est appris.
+- Le **thermomètre** (sur la bande et sur la tuile) avance avec les étoiles; quand toutes sont cochées, la leçon est marquée « Appris ».
+- Sans segments, la leçon a **5 étoiles** à cocher selon sa progression.
+- Dans la grande bande : ajouter un segment (titre, moment — le bouton « Ici » prend le moment où la vidéo est rendue) ou l'effacer avec la corbeille (« Annuler » le remet).
+- Les chapitres que YouTube affiche dans la barre de progression servent de segments de départ : constante `CHAPITRES` de `index.html` (`code de la leçon : [[début en secondes, titre], …]`).
 
-Les extraits de départ sont dans `index.html`, constante `EXTRAITS` : `[code YouTube, début en secondes, fin en secondes, nom du passage]`.
+## Changer la chanson de l'artiste
+
+Crayon d'une carte, puis « Chanson de l'artiste, sur YouTube », « Début », « Fin » (par exemple 3:33) et « Nom du passage ». Les changements, les étoiles et les segments sont gardés dans le navigateur de l'appareil.
+
+Les chansons de départ sont dans `index.html`, constantes `EXTRAITS` et `CHANSONS` : `[code YouTube, début en secondes, fin en secondes, nom du passage]`. Les minutages sont des estimations, à corriger à l'oreille.
 
 ## Mise en ligne avec GitHub Pages
 
