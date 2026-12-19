@@ -41,9 +41,9 @@ html{scroll-padding-top:calc(var(--hh) + 16px)}
 #bth{grid-column:2;grid-row:1}
 #segs{grid-area:segs;align-self:end}
 #bacts{grid-area:acts;display:flex;align-items:center;gap:8px}
-#bleft,#bright{display:contents}
-#bson,#segf,#se,#bsite,#bsmall{display:none}
-#bplay{height:40px;padding:0 14px;flex:none}#bplay svg{fill:currentColor}
+#bleft,#bright,#bcon{display:contents}
+#bson,#segf,#se,#sh,#btags,#bfav,#bsmall,#bsrc,#prog,#band h3{display:none}
+#bplay,#bgo{height:40px;padding:0 14px;flex:none}#bgo svg{fill:currentColor}
 #bclose{width:40px;height:40px;padding:0;flex:none;border-radius:9999px}
 #breopen{position:fixed;z-index:19;top:calc(var(--hh) + 8px);right:max(8px,calc(var(--g) - 16px));display:none;height:40px;padding:0 16px;border-radius:9999px;gap:8px;box-shadow:var(--deep)}
 .noband.canband #breopen{display:inline-flex}#breopen svg{fill:currentColor}
@@ -63,50 +63,79 @@ html{scroll-padding-top:calc(var(--hh) + 16px)}
 .sx{display:none!important}
 .note{display:flex;align-items:center;gap:2px}.note button{width:34px;height:32px;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--meta);display:grid;place-items:center}
 .note small{display:none;margin-left:8px;font-size:13px;color:var(--meta)}
-/* Mode grand : un clic sur la bande lui fait prendre tout l'écran (vidéo et titre à gauche, son et segments à droite). */
-.grand{--vw:min(calc(100vw - 452px),calc((100dvh - 190px)*16/9));--vh:calc(var(--vw)*9/16)}
+/* Page de la leçon : la bande ouverte prend tout l'écran, sous le même en-tête que l'accueil et avec la même lueur.
+   À gauche : titre, progression en étoiles, segments. À droite : la vidéo, puis la trame sonore et le bouton « Lire le tuto ». */
+.grand{--pw:clamp(340px,30vw,480px);--gap:clamp(20px,2.6vw,40px);--vw:min(calc(100vw - 2*var(--g) - var(--pw) - var(--gap)),calc((100dvh - var(--hh) - 176px)*16/9));--vh:calc(var(--vw)*9/16)}
 html:has(body.grand){overflow:hidden}
 body.mini:not(.grand) #band{cursor:zoom-in}
-.grand #band{z-index:30;top:0;margin:0;height:100dvh;padding:16px;border:0;border-radius:0;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
-body.grand .screen{z-index:31;top:16px;left:16px;width:var(--vw);height:auto;aspect-ratio:16/9;border-radius:12px}
-.grand #bin{display:flex;align-items:stretch;gap:20px}
-.grand #bleft{flex:none;width:var(--vw);padding-top:calc(var(--vh) + 16px);display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;justify-content:space-between;gap:12px 16px}
-.grand #bright{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
-.grand #bhead{flex:1 1 320px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.grand #bt{font-size:clamp(20px,2.2vw,32px);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.grand #bw{font-size:15px}
-.grand #bsite{display:inline;font-size:13px;color:var(--meta)}.grand #bsite:hover{color:#fff}
-.grand .th .thermo{width:min(320px,46vw);height:12px}.grand .th small{font-size:14px}
-.grand #bacts{flex:none;flex-wrap:wrap}
-.grand #bsmall{display:inline-flex;height:40px;font-size:14px}.grand #bplay{display:none}
-.grand #bson{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-#sw{flex:none;width:160px;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000;border:1px solid var(--line)}#sw iframe{width:100%;height:100%;border:0;display:block}
-#sinfo{flex:1 1 120px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;line-height:1.35;color:var(--meta)}
-#bsrc{height:36px;padding:0 14px;font-size:14px}
-.grand #segs{flex:1 1 auto;align-self:stretch;min-height:0;overflow-y:auto;scrollbar-width:thin}
-.grand #segs ul{flex-direction:column;overflow:visible;gap:4px}
-.grand .sg{height:40px;border-radius:8px}.grand .sk{width:40px}.grand .sj{flex:1;max-width:none;justify-content:flex-start;font-size:15px;border-radius:8px}
-.grand .sx{display:inline-flex!important;width:40px;padding:0;color:var(--meta);border-radius:8px}.grand .sx:hover{color:var(--err)}.sx svg{width:18px;height:18px}
-.grand .note{flex-wrap:wrap}.grand .note small{display:block}
-.grand #segf{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 72px auto auto;gap:6px}
-#segf input{height:40px;padding:0 10px;border-radius:6px;background:var(--s);border:1px solid var(--strong);font-size:14px;font-weight:500}
-#segf button{height:40px;padding:0 12px;font-size:14px}
-.grand #se:not([hidden]){display:block;flex:none;font-size:13px;color:var(--err)}
-.grand #snd{font-size:14px;gap:8px;padding:0 14px;height:36px;inset:auto auto 12px 12px}
-.grand #fopen{height:36px;padding:0 14px;font-size:14px;inset:8px 8px auto auto}
-@media(max-width:900px){.grand{--vw:calc(100vw - 24px)}.grand #band{padding:calc(var(--vh) + 24px) 12px 12px}body.grand .screen{top:12px;left:12px}
- .grand #bin{flex-direction:column;gap:10px;overflow-y:auto;scrollbar-width:thin}.grand #bleft,.grand #bright{display:contents}.grand #bin>*>*{flex:none}
- .grand #bhead{order:1}.grand #bson{order:2}.grand #segs{order:3;overflow:visible}.grand #se{order:4}.grand #segf{order:5}.grand #bacts{order:6;position:sticky;bottom:0;z-index:1;padding-top:8px;background:var(--bg)}
- .grand #bt{font-size:18px}#sw{width:120px}}
+.grand header{z-index:32}.grand .find,.grand #add,.grand #breopen,.grand #bclose,.grand #bplay,.grand #bth{display:none}
+.grand #bsmall{display:inline-flex;height:48px;padding:0 18px 0 12px;font-size:15px}
+.grand #band{z-index:30;top:0;margin:0;height:100dvh;padding:calc(var(--hh) + 12px) var(--g) 0;border:0;border-radius:0;background:linear-gradient(to top,#0B0F19 0%,rgba(11,15,25,0) 30%),radial-gradient(ellipse 44% 70% at 76% 44%,#B05A22 0%,#4A1C22 48%,#0B0F19 100%);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+body.grand .screen{z-index:31;top:calc(var(--hh) + 12px);left:auto;right:var(--g);width:var(--vw);height:auto;aspect-ratio:16/9;border-radius:12px;box-shadow:var(--deep)}
+.grand #bin{display:flex;align-items:stretch;justify-content:space-between;gap:var(--gap)}
+.grand #bleft{flex:1;display:flex;flex-direction:column;gap:16px;overflow-y:auto;scrollbar-width:thin;margin:-4px 0 0 -4px;padding:4px 12px 40px 4px}
+.grand #bleft>*{flex:none;max-width:640px}
+.grand #bright{flex:none;width:var(--vw);display:flex;flex-direction:column;padding-top:calc(var(--vh) + 16px)}
+.grand #band h3{display:block;margin:0;font-size:13px;line-height:1.3;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--meta)}
+.grand #bhead{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.grand #btags{display:flex}
+.grand #bt{font-size:clamp(26px,2.9vw,44px);line-height:1.06;font-weight:800;letter-spacing:-.03em;white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;padding-bottom:.12em;margin-bottom:-.12em}
+.grand #bw{display:block;font-size:17px;line-height:1.35;white-space:normal}
+.grand #bfav{display:inline-flex;align-self:flex-start;height:44px;padding:0 16px 0 14px;font-size:15px}
+/* Sous la vidéo : la trame sonore de l'artiste et les boutons de lecture. */
+.grand #bcon{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px;border-radius:12px;background:rgba(11,15,25,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line)}
+.grand #bson{flex:1 1 260px;display:flex;align-items:center;gap:12px}
+#sw{flex:none;width:136px;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000;border:1px solid var(--line)}#sw iframe{width:100%;height:100%;border:0;display:block}
+#sinfo{flex:1;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.35;color:var(--ink)}
+.grand #bacts{flex:none;display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.grand #bgo{width:auto;height:52px;padding:0 24px 0 18px;font-size:17px}.grand #bgo span{display:inline}
+.grand #bsrc{display:inline-flex;height:52px;padding:0 16px;font-size:15px}
+/* Ma progression : de grandes étoiles dorées (une par segment, ou cinq), le compte et le thermomètre. */
+.grand #prog{display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;border-radius:14px;background:linear-gradient(135deg,rgba(245,197,66,.16),rgba(255,255,255,.05) 62%);border:1px solid rgba(245,197,66,.32)}
+.grand #prog.done{background:linear-gradient(135deg,rgba(52,199,123,.2),rgba(255,255,255,.05) 62%);border-color:rgba(52,199,123,.5)}
+.pgh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pgn{display:inline-flex;align-items:center;gap:6px;font-size:30px;line-height:1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.pgn small{font-size:16px;font-weight:700;color:var(--meta)}
+.done .pgn{font-size:20px;color:var(--ok)}
+.stars{display:flex;flex-wrap:wrap;gap:4px;margin:0 -4px}
+.stars button{width:var(--sz,52px);height:var(--sz,52px);padding:0;border:0;border-radius:9999px;background:transparent;color:rgba(255,255,255,.42);display:grid;place-items:center;transition:transform 150ms,color 150ms}
+.stars svg{width:84%;height:84%;stroke-width:1.5;fill:rgba(255,255,255,.07);transition:fill 150ms}
+.stars button:hover{transform:scale(1.14);color:#fff}
+.stars [aria-pressed=true]{color:var(--gold)}.stars [aria-pressed=true] svg{fill:var(--gold);filter:drop-shadow(0 0 7px rgba(245,197,66,.6))}
+.stars .pop{animation:pop 380ms cubic-bezier(.3,1.6,.5,1)}@keyframes pop{0%{transform:scale(.5)}60%{transform:scale(1.28)}100%{transform:scale(1)}}
+#prog .thermo{width:100%;height:10px}
+#prog>small,.grand #sh{display:block;font-size:13px;line-height:1.45;color:var(--meta)}
+/* Segments à apprendre : sous les étoiles, un bouton par segment. */
+.grand #sh2{margin-top:8px}
+.grand #segs{align-self:stretch}.grand #segs .note{display:none}.grand #segs:has(.note){display:none}
+.grand #segs ul{flex-direction:column;overflow:visible;gap:6px}
+.grand .sg{height:44px;border-radius:10px}.grand .sg.ok{background:rgba(245,197,66,.1)}
+.grand .sk{width:44px}.grand .sk svg{width:22px;height:22px}
+.grand .sj{flex:1;max-width:none;justify-content:flex-start;gap:10px;padding:0 8px 0 2px;font-size:15px;border-radius:8px}
+.grand .sx{display:inline-flex!important;width:44px;padding:0;color:var(--meta);border-radius:8px}.grand .sx:hover{color:var(--err)}.sx svg{width:18px;height:18px}
+.grand #segf{display:grid;grid-template-columns:minmax(0,1fr) 76px auto auto;gap:6px}
+#segf input{height:44px;padding:0 12px;border-radius:6px;background:var(--s);border:1px solid var(--strong);font-size:15px;font-weight:500}
+#segf button{height:44px;padding:0 14px;font-size:15px}
+.grand #se:not([hidden]){display:block;font-size:13px;color:var(--err)}
+body.grand #snd{font-size:14px;gap:8px;padding:0 14px;height:36px;inset:auto auto 12px 12px}
+body.grand #fopen{height:36px;padding:0 14px;font-size:14px;inset:8px 8px auto auto}
+@media(max-width:1200px){.grand{--vw:min(calc(100vw - 2*var(--g) - var(--pw) - var(--gap)),calc((100dvh - var(--hh) - 250px)*16/9))}}
+@media(max-width:900px){.grand{--vw:min(calc(100vw - 2*var(--g)),calc((100dvh - var(--hh) - 150px)*16/9))}
+ .grand #band{padding-top:calc(var(--hh) + var(--vh) + 28px);background:linear-gradient(to top,#0B0F19 0%,#0B0F19 45%,rgba(11,15,25,0) 75%),radial-gradient(ellipse 80% 50% at 50% 30%,#B05A22 0%,#4A1C22 48%,#0B0F19 100%)}
+ body.grand .screen{left:var(--g);right:auto}
+ .grand #bin{flex-direction:column;justify-content:flex-start;gap:14px;overflow-y:auto;scrollbar-width:thin;padding-bottom:40px}
+ .grand #bleft,.grand #bright{display:contents}.grand #bin>*>*{flex:none}
+ .grand #bcon{order:1}.grand #bhead{order:2}.grand #bfav{order:3}.grand #prog{order:4}.grand #sh2{order:5}.grand #segs{order:6}.grand #segf{order:7}.grand #se{order:8}.grand #sh{order:9}
+ .grand #bt{font-size:24px}.grand #bsmall{width:48px;padding:0}.grand #bsmall span{display:none}
+ .grand #bacts{margin-left:0;flex:1 1 100%}.grand #bgo{flex:1}.grand #segf{grid-template-columns:minmax(0,1fr) 72px auto}.grand #segf [type=submit]{grid-column:1/-1}#sw{width:112px}}
 .grid-view.noband{padding-top:calc(var(--hh) + 8px)}
-@media(max-width:900px){:root{--bh:96px}#bw{display:none}#bplay span{display:none}#bplay{width:44px;padding:0}.grand #bplay{width:auto;padding:0 14px}.grand #bplay span{display:inline}}
-@media(max-width:600px){:root{--bh:88px}#band{padding-right:8px}#bin{gap:4px 6px}#bt{font-size:13px}.thermo{width:44px}body:not(.grand) #bplay{display:none}}
+@media(max-width:900px){:root{--bh:96px}#bw{display:none}#bplay span,#bgo span{display:none}#bplay,#bgo{width:44px;padding:0}}
+@media(max-width:600px){:root{--bh:88px}#band{padding-right:8px}#bin{gap:4px 6px}#bt{font-size:13px}.thermo{width:44px}body:not(.grand) #bplay{display:none}#bgo{width:40px}body:not(.grand) #bth small{display:none}}
 #home{display:flex;align-items:center;gap:12px;min-height:48px;margin-right:auto;padding:0;border:0;border-radius:6px;background:transparent;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
 .find{position:relative;flex:1 1 200px;max-width:400px}.find svg{position:absolute;left:16px;top:14px;color:var(--meta)}
 .find input,dialog input{width:100%;height:48px;padding:0 16px;border-radius:6px;background:var(--s);border:1px solid var(--strong);font-weight:500}.find input{padding-left:48px}
 @media(max-width:900px){#add{width:48px;padding:0}#add span{display:none}}
 </style>
-<header><button id="home"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c7 0 11 4 11 9 0 6-6 13-11 17C11 25 5 18 5 12c0-5 4-9 11-9z" fill="#FFFFFF"/><path d="M13 8.5v9l8-4.5z" fill="#0B0F19"/></svg>Mes tutos de guitare</button>
+<header><button id="bsmall" class="b2" aria-label="Revenir à la vidéothèque"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Vidéothèque</span></button><button id="home"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c7 0 11 4 11 9 0 6-6 13-11 17C11 25 5 18 5 12c0-5 4-9 11-9z" fill="#FFFFFF"/><path d="M13 8.5v9l8-4.5z" fill="#0B0F19"/></svg>Mes tutos de guitare</button>
 <label class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Chercher un titre ou un prof" aria-label="Chercher une vidéo"></label>
 <button id="add" class="b2" aria-label="Ajouter une vidéo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter une vidéo</span></button></header>
 <style>
@@ -146,12 +175,16 @@ body.grand .screen{z-index:31;top:16px;left:16px;width:var(--vw);height:auto;asp
 @media(max-width:480px){#hero{padding-top:160px}}
 </style>
 <aside id="band" aria-label="Vidéo en vedette"><div id="bin">
-<div id="bleft"><div id="bhead"><p id="bt"></p><span id="bw"></span><a id="bsite" target="_blank" rel="noopener"></a><span id="bth"></span></div>
-<div id="bacts"><a id="bplay" class="b1" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Agrandir</span></a><button id="bsmall" class="b2" aria-label="Revenir à la petite bande"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15H4m5 0v5m0-5L3 21M15 9h5m-5 0V4m0 5l6-6"/></svg>Réduire</button><button id="bclose" class="bt" aria-label="Fermer la bande de la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
-<div id="bright"><div id="bson"><div id="sw"><div id="st"></div></div><div id="sinfo"><span id="sl"></span><button id="bsrc" class="b2" type="button"></button></div></div>
+<div id="bleft"><div id="bhead"><div class="tags" id="btags"><span class="tag" id="bc"></span><a class="tag" id="bsite" target="_blank" rel="noopener"></a></div><p id="bt"></p><span id="bw"></span><span id="bth"></span></div>
+<button id="bfav" class="b2" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4L2.8 9.7l6.4-.8z"/></svg><span></span></button>
+<div id="prog"></div>
+<h3 id="sh2">Segments à apprendre</h3>
 <div id="segs"></div>
-<form id="segf" novalidate><input id="sn" maxlength="60" placeholder="Nouveau segment : son titre" aria-label="Titre du nouveau segment"><input id="stm" inputmode="numeric" maxlength="8" placeholder="1:05" aria-label="Début du segment, en minutes et secondes"><button type="button" id="snow" class="b3" aria-label="Prendre le moment où la vidéo est rendue">Ici</button><button class="b2" type="submit">Ajouter</button></form>
-<small id="se" role="alert" hidden></small></div>
+<form id="segf" novalidate><input id="sn" maxlength="60" placeholder="Titre du segment" aria-label="Titre du nouveau segment"><input id="stm" inputmode="numeric" maxlength="8" placeholder="1:05" aria-label="Début du segment, en minutes et secondes"><button type="button" id="snow" class="b3" aria-label="Prendre le moment où la vidéo est rendue">Ici</button><button class="b2" type="submit">Ajouter</button></form>
+<small id="se" role="alert" hidden></small>
+<small id="sh">Astuce : copie la liste des chapitres dans la description de la vidéo sur YouTube (0:00 Intro, 1:25 Couplet…) et colle-la dans la case du titre. Tous les segments se créent d’un coup.</small></div>
+<div id="bright"><div id="bcon"><div id="bson"><div id="sw"><div id="st"></div></div><div id="sinfo"><h3>Trame sonore de l’artiste</h3><span id="sl"></span></div></div>
+<div id="bacts"><button id="bgo" class="b1" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Lire</span></button><button id="bsrc" class="b2" type="button"></button><a id="bplay" class="b2" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Agrandir</span></a><button id="bclose" class="bt" aria-label="Fermer la bande de la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>
 </div></aside>
 <button id="breopen" class="b2" aria-label="Rouvrir la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Vedette</button>
 <section id="hero" hidden><div class="glow"></div><div class="fade"></div>
@@ -481,11 +514,20 @@ const segsOf=v=>Array.isArray(v.segs)?v.segs:(CHAPITRES[ytId(v.url)]||[]).map(([
 // [fait, total] : les étoiles cochées des segments; sans segment, une note sur 5 étoiles.
 const prog=v=>{const s=segsOf(v);return s.length?[s.filter(x=>x.ok).length,s.length]:[Math.max(0,Math.min(5,v.note|0)),5]};
 const thermo=v=>{const[a,b]=prog(v),d=a>=b;return`<span class="th${d?' done':''}"><span class="thermo" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="${b}" aria-valuenow="${a}"><i style="width:${Math.round(a/b*100)}%"></i></span><small>${d?'Appris':a+'/'+b}</small></span>`};
+// Étoile qui vient d’être cochée : elle fait un petit bond.
+let popSel='';
 function segUI(v){$('bth').innerHTML=$('hth').innerHTML=thermo(v);
- const box=$('segs'),a=document.activeElement,key=a&&box.contains(a)?['ok','j','x','n'].filter(x=>a.dataset[x]!=null).map(x=>`[data-${x}="${a.dataset[x]}"]`)[0]:'',ul=box.firstElementChild,pos=ul?[ul.scrollLeft,box.scrollTop]:[0,0],s=segsOf(v);
+ const box=$('segs'),pg=$('prog'),a=document.activeElement,host=a&&[box,pg].find(x=>x.contains(a)),key=host?['ok','j','x','n'].filter(x=>a.dataset[x]!=null).map(x=>`[data-${x}="${a.dataset[x]}"]`)[0]:'',ul=box.firstElementChild,pos=ul?[ul.scrollLeft,box.scrollTop]:[0,0],s=segsOf(v),[n,m]=prog(v),d=n>=m;
  box.innerHTML=s.length?`<ul aria-label="Segments à apprendre">${s.map((x,i)=>`<li class="sg${x.ok?' ok':''}"><button class="sk" type="button" data-ok="${i}" aria-pressed="${!!x.ok}" aria-label="${x.ok?'Retirer l’étoile':'Cocher l’étoile'} : ${esc(x.nom)}">${I(STAR)}</button><button class="sj" type="button" data-j="${i}" aria-label="Aller à ${mmss(x.t)} : ${esc(x.nom)}"><time>${mmss(x.t)}</time><span>${esc(x.nom)}</span></button><button class="sx" type="button" data-x="${i}" aria-label="Effacer le segment : ${esc(x.nom)}">${I(TRASH)}</button></li>`).join('')}</ul>`
-  :`<div class="note" role="group" aria-label="Ma progression sur 5 étoiles">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n<=(v.note|0)}" aria-label="${n} étoile${n>1?'s':''} sur 5">${I(STAR)}</button>`).join('')}<small>Coche les étoiles selon ta progression, ou ajoute tes propres segments.</small></div>`;
- if(box.firstElementChild)box.firstElementChild.scrollLeft=pos[0];box.scrollTop=pos[1];if(key)box.querySelector(key)?.focus({preventScroll:true})}
+  :`<div class="note" role="group" aria-label="Ma progression sur 5 étoiles">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n<=(v.note|0)}" aria-label="${n} étoile${n>1?'s':''} sur 5">${I(STAR)}</button>`).join('')}</div>`;
+ // Page de la leçon : les grandes étoiles (une par segment, sinon cinq), le compte et le thermomètre.
+ pg.className=d?'done':'';pg.style.setProperty('--sz',(m<=5?60:m<=8?46:m<=24?38:30)+'px');
+ pg.innerHTML=`<div class="pgh"><h3>Ma progression</h3><b class="pgn">${d?I('M5 12l5 5 9-10')+'Appris':`${n}<small>/ ${m}</small>`}</b></div>
+<div class="stars" role="group" aria-label="${s.length?'Une étoile par segment':'Ma progression sur 5 étoiles'}">${s.length?s.map((x,i)=>`<button type="button" data-ok="${i}" aria-pressed="${!!x.ok}" title="${esc(x.nom)}" aria-label="${x.ok?'Retirer l’étoile':'Cocher l’étoile'} : ${esc(x.nom)}">${I(STAR)}</button>`).join(''):[1,2,3,4,5].map(i=>`<button type="button" data-n="${i}" aria-pressed="${i<=(v.note|0)}" aria-label="${i} étoile${i>1?'s':''} sur 5">${I(STAR)}</button>`).join('')}</div>
+<span class="thermo" aria-hidden="true"><i style="width:${Math.round(n/m*100)}%"></i></span>
+<small>${s.length?'Une étoile par segment. Coche-la quand le segment est appris : le tuto est appris quand elles sont toutes cochées.':'Coche les étoiles selon ta progression, ou ajoute tes propres segments plus bas.'}</small>`;
+ if(popSel){pg.querySelector(popSel)?.classList.add('pop');popSel=''}
+ if(box.firstElementChild)box.firstElementChild.scrollLeft=pos[0];box.scrollTop=pos[1];if(key)host.querySelector(key)?.focus({preventScroll:true})}
 
 /* ---------- Vedette : la leçon joue sans son; la chanson de l’artiste joue quand la bande s’agrandit ---------- */
 // Lecteurs officiels seulement (API IFrame de YouTube sur youtube-nocookie.com, lecteur de Facebook) : rien n’est copié.
@@ -506,10 +548,13 @@ function loadApi(){if(api!==null)return;if(window.YT?.Player){api=true;return}
 function mode(m,why){const p=m==='play',f=m==='fb',c=p||f&&!!F;$('ytw').hidden=!p;$('fcw').hidden=!f;$('fopen').hidden=!f;$('tap').hidden=!c;$('snd').hidden=!c;
  if(!f&&(fbUrl||$('fcx').firstChild)){fbUrl='';F=null;clearTimeout(fbT);$('fcx').innerHTML=''}
  $('out').hidden=m!=='out';$('why').textContent=why||'';$('why').hidden=!why}
-function pill(){$('snd').innerHTML=I(son==='off'?OFF:ON)+(son==='off'?'Son coupé · clic ou M':son==='tuto'?'Son du tuto · M pour couper':'Son de l’artiste · M pour couper');
- $('tap').setAttribute('aria-label',compact()?'Agrandir la vedette':son==='off'?'Remettre le son':'Couper le son');
+const PLAY='M8 5.5v13l10.5-6.5z',PAUSE='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z';
+function pill(){const G=isGrand(),on=mainSon()&&playing(),what=vis==='track'?'le clip':'le tuto';
+ $('snd').innerHTML=G?I(on?ON:PLAY)+(on?`Son ${vis==='track'?'du clip':'du tuto'} · clic pour mettre en pause`:`Clic : lire ${what} avec son`):I(son==='off'?OFF:ON)+(son==='off'?'Son coupé · clic ou M':son==='tuto'?'Son du tuto · M pour couper':'Son de l’artiste · M pour couper');
+ $('tap').setAttribute('aria-label',compact()?'Agrandir la vedette':G?(on?'Mettre en pause':`Lire ${what} avec son`):son==='off'?'Remettre le son':'Couper le son');
+ $('bgo').firstElementChild.firstElementChild.setAttribute('d',on?PAUSE:PLAY);$('bgo').lastElementChild.textContent=on?'Pause':G?`Lire ${what}`:'Lire';$('bgo').setAttribute('aria-label',on?'Mettre en pause':`Lire ${what} avec son`);$('bgo').hidden=!['yt','fb','track'].includes(vis)||vis==='fb'&&!F;
  const t=cur&&trackId(cur);$('sw').hidden=!t||vis==='track';$('bsrc').textContent='Son : '+(son==='artiste'?'artiste':son==='tuto'?'tuto':'coupé');$('bsrc').setAttribute('aria-label','Changer le son. Maintenant : '+(son==='artiste'?'la chanson de l’artiste':son==='tuto'?'le tuto':'coupé'));
- $('sl').textContent=!cur?'':t?`Trame sonore de l’artiste${cur.partie?' : '+cur.partie:''}${cur.debut!=null&&cur.fin!=null?` (${mmss(cur.debut)} à ${mmss(cur.fin)})`:''}`:'Pas de trame de l’artiste pour ce tuto : c’est le son du tuto qui joue.'}
+ $('sl').textContent=!cur?'':t?[cur.partie&&cur.partie[0].toUpperCase()+cur.partie.slice(1),cur.debut!=null&&cur.fin!=null&&`${mmss(cur.debut)} à ${mmss(cur.fin)}`].filter(Boolean).join(' · ')||'La chanson de l’artiste, en boucle.':'Pas de trame de l’artiste pour ce tuto : c’est le son du tuto qui joue.'}
 function out(v,why){vis='out';try{P?.stopVideo?.()}catch{}$('open').href=v.url;mode('out',why)}
 // Le son suit l’état voulu : la trame de l’artiste (deuxième lecteur), le tuto, ou rien.
 function applyAudio(){const v=cur;if(!v)return;
@@ -544,7 +589,7 @@ function play(v,force,at){if(!v)return;const same=!!cur&&cur.k===v.k&&cur.url===
  mode('play');
  if(!P){made=opts;P=new YT.Player('yt',{host:NC,videoId:id,playerVars:{...pv0(opts),mute:1},events:{
    onReady:e=>{ready=true;e.target.mute();if(!eq(made,opts))e.target.loadVideoById(opts);else e.target.playVideo();wantAt=null;applyAudio()},
-   onStateChange:e=>{if(e.data===0&&loop)e.target.loadVideoById(loop)},
+   onStateChange:e=>{if(e.data===0&&loop)e.target.loadVideoById(loop);pill()},
    onError:e=>{const i=opts?.videoId;bad.set(i,WHY[e.data]||'YouTube refuse de lire cette vidéo ici.');if(cur)play(cur,true)}}})}
  else if(ready){if(same&&at!=null&&was?.videoId===opts.videoId){P.seekTo(at,true);P.playVideo()}else P.loadVideoById(opts);wantAt=null;applyAudio()}}
 // Leçon Facebook : le lecteur officiel de Facebook (SDK) joue le reel, et se laisse couper, remettre et avancer.
@@ -567,9 +612,19 @@ function fb(v){vis='fb';try{P?.pauseVideo?.()}catch{}$('fopen').href=v.url;loadF
 function fit(){const b=$('fcx'),d=b.querySelector('.fb-video'),f=d?.querySelector('iframe');if(f){fitRO.observe(f);d.style.setProperty('--fs',Math.min(b.clientWidth/(f.offsetWidth||270),b.clientHeight/(f.offsetHeight||480)))}}
 const fitRO=new ResizeObserver(fit);fitRO.observe($('scr'));
 const liveYt=()=>P&&ready&&!$('ytw').hidden;
+// Le son de ce que montre l’écran (le tuto, ou le clip quand le tuto ne peut pas jouer ici) est-il ouvert? Est-ce que ça joue?
+const mainSon=()=>son==='tuto'||son==='artiste'&&vis==='track';
+const playing=()=>{try{return vis==='fb'?!!F&&!fbPaused:!!liveYt()&&[1,3].includes(P.getPlayerState())}catch{return false}};
+// Bouton « Lire » (et clic sur la vidéo de la page de la leçon) : le tuto joue avec son propre son, du début, sans rien agrandir.
+// S’il joue déjà avec son, le bouton le met en pause; un autre clic le reprend où il était.
+function lesson(){if(!cur||!['yt','fb','track'].includes(vis))return;if(mainSon()&&playing())return pause();
+ const first=!mainSon();son=vis==='track'?'artiste':'tuto';applyAudio();
+ try{if(vis==='fb'){if(F){if(first)F.seek(0);F.play();fbPaused=false}}else if(liveYt()){if(first)P.seekTo(loop?.startSeconds||0,true);P.playVideo()}}catch{}
+ pill()}
 function sound(){if(!cur)return;son=son==='off'?(vis==='track'||isGrand()&&trackId(cur)?'artiste':'tuto'):'off';applyAudio()}
 function pause(){let on=true;if(vis==='fb'){if(!F)return;try{fbPaused?F.play():F.pause()}catch{}on=fbPaused;fbPaused=!fbPaused}else if(liveYt()){on=P.getPlayerState()!==1;on?P.playVideo():P.pauseVideo()}else return;
- if(S&&sready&&son==='artiste'&&vis!=='track')try{on?S.playVideo():S.pauseVideo()}catch{}}
+ if(S&&sready&&son==='artiste'&&vis!=='track')try{on?S.playVideo():S.pauseVideo()}catch{}
+ pill()}
 function seek(d){try{if(vis==='fb'){if(F)F.seek(Math.max(0,F.getCurrentPosition()+d))}else if(liveYt())P.seekTo(Math.max(0,P.getCurrentTime()+d),true)}catch{}}
 // Moment où la leçon est rendue (pour le bouton « Ici » d’un nouveau segment); null si on ne peut pas le savoir.
 const nowAt=()=>{try{return vis==='fb'?(F?F.getCurrentPosition():null):vis==='yt'&&liveYt()?P.getCurrentTime():null}catch{return null}};
@@ -580,7 +635,8 @@ function full(on){const f=fsEl()===$('scr');if(f&&on!==true)fsExit();else if(!f&
 // Ouvrir la leçon : c’est la bande qui prend tout l’écran (pas la vidéo seule). Avec un moment (clic sur un segment),
 // la leçon y saute et son propre son joue; sinon c’est la trame de l’artiste. Faux si la leçon ne peut pas jouer ici.
 function watch(v,at){if(!inPage(v))return false;band0=false;feat=v.k;hero(v,true);play(v,false,at);setGrand(true);if(at!=null&&vis!=='track'){son='tuto';applyAudio()}return true}
-$('tap').onclick=()=>{compact()?setGrand(true):sound()};
+$('tap').onclick=()=>{compact()?setGrand(true):isGrand()?lesson():sound()};
+$('bgo').onclick=lesson;
 $('fx').onclick=()=>full(false);
 // En quittant le plein écran, le son s’arrête (sauf dans la bande agrandie, où il fait partie de la bande).
 // À la sortie d’un plein écran : si c’était celui de la bande, elle rapetisse; sinon le son s’arrête (sauf dans la bande agrandie).
@@ -599,7 +655,7 @@ function mini(){const g=document.body.classList.contains('grid-view'),would=!$('
  if($('hero').hidden)grand0=false;if(!would&&!grand0)band0=false;
  document.body.classList.toggle('mini',(would||grand0)&&!band0);document.body.classList.toggle('grand',grand0&&!band0);document.body.classList.toggle('noband',band0);document.body.classList.toggle('canband',would);
  // La bande s’agrandit : la trame de l’artiste part (sinon le son du tuto). Elle rapetisse : le son se coupe.
- const G=isGrand();if(G!==wasGrand){wasGrand=G;son=G?'artiste':'off';applyAudio();if(!G&&fsEl()===root)fsExit()}}
+ const G=isGrand();if(G!==wasGrand){wasGrand=G;son=G?(son==='tuto'?'tuto':'artiste'):'off';applyAudio();if(!G&&fsEl()===root)fsExit()}}
 // Rouvrir la bande : bouton « Vedette », ou continuer à défiler après l’avoir fermée.
 let closeY=0;
 function reopen(){band0=false;const v=(feat&&list().find(x=>x.k===feat))||cur;if(v){hero(v,true);play(v,true)}mini()}
@@ -609,12 +665,19 @@ const bandV=()=>cur&&list().find(x=>x.k===cur.k);
 const setSegs=(v,s)=>save(v.k,{segs:s.map(({t,nom,ok})=>({t,nom,ok:!!ok})).sort((a,b)=>a.t-b.t)});
 $('band').addEventListener('click',e=>{const b=e.target.closest('[data-ok],[data-j],[data-x],[data-n]');
  if(b){const v=bandV();if(!v)return;const d=b.dataset,old=segsOf(v),s=old.map(x=>({...x}));
-  if('ok' in d){s[d.ok].ok=!s[d.ok].ok;setSegs(v,s)}
+  if('ok' in d){s[d.ok].ok=!s[d.ok].ok;if(s[d.ok].ok)popSel=`[data-ok="${d.ok}"]`;setSegs(v,s)}
   else if('x' in d){s.splice(d.x,1);setSegs(v,s);toast('Segment effacé.',()=>save(v.k,{segs:old}))}
-  else if('n' in d)save(v.k,{note:+d.n===(v.note|0)?+d.n-1:+d.n});
+  else if('n' in d){const n=+d.n===(v.note|0)?+d.n-1:+d.n;if(n>(v.note|0))popSel=`[data-n="${n}"]`;save(v.k,{note:n})}
   else if(!watch(v,s[d.j].t))window.open(v.url,'_blank','noopener');
   return}
  if(e.target.closest('a,button,input,form,#bson')||grand0)return;setGrand(true)});
+// Coller la liste des chapitres copiée de YouTube (« 0:00 Intro », « Refrain - 1:25 »…) : tous les segments se créent d’un coup.
+const chapList=txt=>{const out=[];for(const l of String(txt||'').split(/\r?\n/)){let m=l.match(/^\s*[-•*(\[]?\s*((?:\d{1,2}:)?\d{1,2}:\d{2})\s*[-–—:\])]*\s*(.+)$/),t,nom;
+  if(m){t=m[1];nom=m[2]}else if(m=l.match(/^\s*(.+?)\s*[-–—:(\[]+\s*((?:\d{1,2}:)?\d{1,2}:\d{2})\s*[\])]?\s*$/)){t=m[2];nom=m[1]}else continue;
+  nom=nom.trim().slice(0,60);t=secs(t);if(nom.length>1&&t!=null&&!Number.isNaN(t))out.push({t,nom,ok:false})}return out};
+$('segf').addEventListener('paste',e=>{const v=bandV(),c=chapList(e.clipboardData?.getData('text'));if(!v||c.length<2)return;e.preventDefault();
+ const old=segsOf(v),has=new Set(old.map(x=>x.t+'|'+x.nom)),add=c.filter(x=>!has.has(x.t+'|'+x.nom)&&has.add(x.t+'|'+x.nom));if(!add.length)return;
+ setSegs(v,[...old,...add]);$('se').hidden=true;toast(add.length+(add.length>1?' segments ajoutés.':' segment ajouté.'),()=>save(v.k,{segs:old}))});
 $('snow').onclick=()=>{const t=nowAt();if(t!=null)$('stm').value=mmss(t);$('stm').focus()};
 $('segf').onsubmit=e=>{e.preventDefault();const v=bandV();if(!v)return;const nom=$('sn').value.trim(),t=secs($('stm').value),er=!nom?'Donne un titre au segment.':t==null||Number.isNaN(t)?'Écris le début en minutes et secondes, par exemple 1:05.':'';
  $('se').textContent=er;$('se').hidden=!er;if(er){(nom?$('stm'):$('sn')).focus();return}
@@ -622,7 +685,7 @@ $('segf').onsubmit=e=>{e.preventDefault();const v=bandV();if(!v)return;const nom
 $('bclose').onclick=()=>{band0=true;grand0=false;closeY=scrollY;if(vis==='fb'){fbUrl='';F=null;clearTimeout(fbT);$('fcx').innerHTML=''}try{P?.pauseVideo?.()}catch{}mini();son='off';applyAudio()};
 const hh=()=>{root.style.setProperty('--hh',hdr.offsetHeight+16+'px');mini()};
 new ResizeObserver(hh).observe(hdr);addEventListener('scroll',()=>{if(band0&&Math.abs(scrollY-closeY)>350)reopen();else mini()},{passive:true});addEventListener('resize',mini);
-const hoverTo=(k,ms)=>{clearTimeout(hT);hT=setTimeout(()=>{const v=list().find(x=>x.k===k);if(!v||$('hero').hidden||band0||fsEl())return;feat=k;hero(v,true);play(v);mini()},ms)};
+const hoverTo=(k,ms)=>{clearTimeout(hT);hT=setTimeout(()=>{const v=list().find(x=>x.k===k);if(!v||$('hero').hidden||band0||fsEl()||compact()&&son!=='off'&&playing())return;feat=k;hero(v,true);play(v);mini()},ms)};
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('#rows .card');if(c&&!c.contains(e.relatedTarget))hoverTo(c.querySelector('.tile').dataset.k,350)});
 document.addEventListener('mouseout',e=>{const c=e.target.closest?.('#rows .card');if(c&&!c.contains(e.relatedTarget))clearTimeout(hT)});
 document.addEventListener('focusin',e=>{const t=e.target.closest?.('#rows .tile');if(t)hoverTo(t.dataset.k,200)});
@@ -633,7 +696,7 @@ addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.altKey||e.metaKey|
 
 function hero(h,hover){$('hl').textContent=hover?'Aperçu':h.seen?'Reprendre où tu étais':h.fav?'Un de tes favoris':'Pour commencer';$('hc').textContent=h.cat;$('hr').textContent=src(h.url)+' ↗';$('hr').href=h.url;$('hr').setAttribute('aria-label','Ouvrir sur '+src(h.url));$('ht').textContent=h.title;$('hs').textContent=h.who;$('hs').hidden=!h.who;
  const x=ytId(h.youtube);$('hx').hidden=!x;if(x)$('hx').textContent=`Trame sonore${h.partie?' : '+h.partie:''}${h.debut!=null&&h.fin!=null?` · ${mmss(h.debut)} à ${mmss(h.fin)}`:''}`;
- const ip=inPage(h);$('bt').textContent=h.title;$('bw').textContent=h.who;$('bsite').href=h.url;$('bsite').textContent='Ouvrir sur '+src(h.url);
+ const ip=inPage(h);$('bt').textContent=h.title;$('bw').textContent=h.who;$('bc').textContent=h.cat;$('bsite').href=h.url;$('bsite').textContent=src(h.url)+' ↗';$('bsite').setAttribute('aria-label','Ouvrir sur '+src(h.url));$('bfav').dataset.f=h.k;$('bfav').setAttribute('aria-pressed',!!h.fav);$('bfav').lastElementChild.textContent=h.fav?'Dans mes favoris':'Ajouter aux favoris';
  for(const b of [$('bplay'),$('hplay')]){b.href=h.url;b.dataset.k=h.k;b.setAttribute('aria-label',(ip?'Ouvrir dans la grande bande : ':'Ouvrir le lien : ')+h.title)}
  $('bplay').lastElementChild.textContent=ip?'Agrandir':'Ouvrir';$('hplay').lastElementChild.textContent=ip?'Lire la leçon':'Ouvrir le lien';
  $('hfav').dataset.f=h.k;$('hfav').setAttribute('aria-pressed',!!h.fav);$('hfav').lastElementChild.textContent=h.fav?'Dans mes favoris':'Ajouter aux favoris';segUI(h)}
@@ -692,7 +755,7 @@ $('form').onsubmit=e=>{e.preventDefault();const url=clean($('fu').value),title=$
 $('del').onclick=()=>{const k=editing;save(k,{hidden:true});$('dlg').close();toast('Vidéo retirée.',()=>save(k,{hidden:false}))};
 const chip=()=>document.querySelector('#tabs [aria-pressed=true]')||document.querySelector('#tabs button');
 const go=t=>{tab=t;$('q').value='';draw();scrollTo(0,0);chip()?.focus({preventScroll:true})};
-$('home').onclick=()=>{feat=null;go('')};
+$('home').onclick=()=>{if(grand0)setGrand(false);feat=null;go('')};
 $('nb').onclick=()=>{if($('q').value.trim()){$('q').value='';draw();$('q').focus()}else open()};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-go],[data-s],[data-f],[data-e],[data-k]');if(!b)return;const d=b.dataset;
