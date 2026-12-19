@@ -28,19 +28,23 @@ input::placeholder{color:var(--meta);opacity:1}::selection{background:#fff;color
 </style></head><body class="home">
 <style>
 header{position:fixed;z-index:20;top:0;left:0;right:0;margin:16px max(8px,calc(var(--g) - 16px)) 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px;border-radius:12px;background:rgba(11,15,25,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line)}
-:root{--hh:96px;--bh:196px}
+:root{--hh:96px;--bh:120px}
 html{scroll-padding-top:calc(var(--hh) + 16px)}
 .mini{--top:calc(var(--hh) + var(--bh) + 16px)}html:has(.mini){scroll-padding-top:calc(var(--hh) + var(--bh) + 24px)}
 .grid-view{padding-top:calc(var(--hh) + var(--bh) + 8px)}
 #band{position:fixed;z-index:19;top:calc(var(--hh) + 8px);left:0;right:0;height:var(--bh);margin:0 max(8px,calc(var(--g) - 16px));display:none;align-items:center;gap:16px;padding:8px 16px 8px calc((var(--bh) - 16px) * 16 / 9 + 24px);border-radius:12px;background:rgba(22,27,40,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--deep)}
 .mini #band{display:flex}
-#band div{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-#bt{font-size:clamp(17px,2.2vw,26px);line-height:1.15;font-weight:800;letter-spacing:-.02em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#band div{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#bt{font-size:clamp(14px,1.9vw,18px);line-height:1.2;font-weight:700;letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #bw{color:var(--meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#band .tag{height:28px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#bplay{height:44px;padding:0 16px;flex:none}#bplay svg{fill:currentColor}
-@media(max-width:900px){:root{--bh:150px}#bplay span{display:none}#bplay{width:44px;padding:0}}
-@media(max-width:600px){:root{--bh:116px}#band{gap:8px;padding-right:8px}#bw,#band .tag{display:none}#bt{font-size:15px;-webkit-line-clamp:3}}
+#band .tag{height:20px;font-size:12px;padding:0 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis}#bw{font-size:13px}
+#bplay{height:40px;padding:0 14px;flex:none}#bplay svg{fill:currentColor}
+#bclose{width:40px;height:40px;padding:0;flex:none;border-radius:9999px}
+#breopen{position:fixed;z-index:19;top:calc(var(--hh) + 8px);right:max(8px,calc(var(--g) - 16px));display:none;height:40px;padding:0 16px;border-radius:9999px;gap:8px;box-shadow:var(--deep)}
+.noband.canband #breopen{display:inline-flex}#breopen svg{fill:currentColor}
+.grid-view.noband{padding-top:calc(var(--hh) + 8px)}
+@media(max-width:900px){:root{--bh:96px}#bplay span{display:none}#bplay{width:44px;padding:0}}
+@media(max-width:600px){:root{--bh:80px}#band{gap:8px;padding-right:8px}#bw,#band .tag{display:none}#bt{font-size:13px;-webkit-line-clamp:2}}
 #home{display:flex;align-items:center;gap:12px;min-height:48px;margin-right:auto;padding:0;border:0;border-radius:6px;background:transparent;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
 .find{position:relative;flex:1 1 200px;max-width:400px}.find svg{position:absolute;left:16px;top:14px;color:var(--meta)}
 .find input,dialog input{width:100%;height:48px;padding:0 16px;border-radius:6px;background:var(--s);border:1px solid var(--strong);font-weight:500}.find input{padding-left:48px}
@@ -68,7 +72,7 @@ html{scroll-padding-top:calc(var(--hh) + 16px)}
 #out{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:linear-gradient(to top,rgba(11,15,25,.85),rgba(11,15,25,.35))}
 #out small{max-width:34ch;color:#fff;font-size:14px;line-height:1.4;text-shadow:0 1px 4px #000}
 #out .b1 svg{fill:currentColor}
-.mini #snd{font-size:0;gap:0;padding:0 8px;height:32px;inset:auto auto 6px 6px}
+.mini #snd{font-size:0;gap:0;padding:0 6px;height:26px;inset:auto auto 4px 4px}.mini #fopen{height:28px;padding:0 10px;font-size:12px;top:4px;right:4px}
 .mini .screen{position:fixed;z-index:21;top:calc(var(--hh) + 16px);left:calc(max(8px,calc(var(--g) - 16px)) + 8px);right:auto;bottom:auto;width:auto;height:calc(var(--bh) - 16px);aspect-ratio:16/9;border-radius:8px;box-shadow:none}
 .grid-view #hero{min-height:0;height:0;padding:0;overflow:visible}.grid-view #hero>:not(.screen){display:none}
 .screen:fullscreen{border:0;border-radius:0;width:100%;height:100%}
@@ -83,7 +87,8 @@ html{scroll-padding-top:calc(var(--hh) + 16px)}
 @media(max-width:900px){#hero{flex-direction:column;align-items:stretch;min-height:0;padding-top:104px;gap:24px}.screen{position:relative;right:auto;bottom:auto;width:auto}.glow{background:radial-gradient(ellipse 80% 50% at 50% 34%,#B05A22 0%,#4A1C22 48%,#0B0F19 100%)}.fade{background:linear-gradient(to top,#0B0F19 0%,#0B0F19 40%,rgba(11,15,25,0) 70%)}.copy{max-width:none}}
 @media(max-width:480px){#hero{padding-top:160px}}
 </style>
-<aside id="band" aria-label="Vidéo en vedette"><div><span class="tag" id="bx" hidden></span><p id="bt"></p><span id="bw"></span></div><a id="bplay" class="b1" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Lire la vidéo</span></a></aside>
+<aside id="band" aria-label="Vidéo en vedette"><div><span class="tag" id="bx" hidden></span><p id="bt"></p><span id="bw"></span></div><a id="bplay" class="b1" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Lire la vidéo</span></a><button id="bclose" class="bt" aria-label="Fermer la bande de la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></aside>
+<button id="breopen" class="b2" aria-label="Rouvrir la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Vedette</button>
 <section id="hero" hidden><div class="glow"></div><div class="fade"></div>
 <div class="screen" id="scr"><svg viewBox="0 11 600 338" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Guitare dessinée"><defs><radialGradient id="sb" gradientUnits="userSpaceOnUse" cx="390" cy="170" r="430"><stop offset="0" stop-color="#E0A04A"/><stop offset="0.24" stop-color="#B05A22"/><stop offset="0.55" stop-color="#4A1C22"/><stop offset="1" stop-color="#0B0F19"/></radialGradient></defs>
 <rect x="-100" y="-100" width="800" height="560" fill="url(#sb)"/>
@@ -317,10 +322,15 @@ $('tap').onclick=sound;
 let hT;
 // Bande du haut : la vedette suit quand on descend (ou en vue par catégorie).
 const hdr=document.querySelector('header'),root=document.documentElement;
-function mini(){const g=document.body.classList.contains('grid-view'),on=!$('hero').hidden&&(g||$('hero').getBoundingClientRect().bottom<hdr.getBoundingClientRect().bottom+parseFloat(getComputedStyle(root).getPropertyValue('--bh'))+16);document.body.classList.toggle('mini',on)}
+let band0=false;
+function mini(){const g=document.body.classList.contains('grid-view'),would=!$('hero').hidden&&(g||$('hero').getBoundingClientRect().bottom<hdr.getBoundingClientRect().bottom+parseFloat(getComputedStyle(root).getPropertyValue('--bh'))+16);
+ if(!would)band0=false;
+ document.body.classList.toggle('mini',would&&!band0);document.body.classList.toggle('noband',band0);document.body.classList.toggle('canband',would)}
+$('breopen').onclick=()=>{band0=false;const v=(feat&&list().find(x=>x.k===feat))||cur;if(v)play(v,true);mini()};
+$('bclose').onclick=()=>{band0=true;if($('fcf').getAttribute('src')!=='about:blank')$('fcf').src='about:blank';try{P?.pauseVideo?.()}catch{}mini()};
 const hh=()=>{root.style.setProperty('--hh',hdr.offsetHeight+16+'px');mini()};
 new ResizeObserver(hh).observe(hdr);addEventListener('scroll',mini,{passive:true});addEventListener('resize',mini);
-const hoverTo=(k,ms)=>{clearTimeout(hT);hT=setTimeout(()=>{const v=list().find(x=>x.k===k);if(!v||$('hero').hidden)return;feat=k;hero(v,true);play(v)},ms)};
+const hoverTo=(k,ms)=>{clearTimeout(hT);hT=setTimeout(()=>{const v=list().find(x=>x.k===k);if(!v||$('hero').hidden)return;feat=k;if(band0)return;hero(v,true);play(v);mini()},ms)};
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('#rows .card');if(c&&!c.contains(e.relatedTarget))hoverTo(c.querySelector('.tile').dataset.k,350)});
 document.addEventListener('mouseout',e=>{const c=e.target.closest?.('#rows .card');if(c&&!c.contains(e.relatedTarget))clearTimeout(hT)});
 document.addEventListener('focusin',e=>{const t=e.target.closest?.('#rows .tile');if(t)hoverTo(t.dataset.k,200)});
