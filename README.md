@@ -9,6 +9,7 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 - **Espace** : lecture ou pause (quand la vedette a le focus).
 - **←** / **→** : reculer ou avancer de 10 secondes (quand la vedette a le focus).
 - Quand on descend, une petite bande sous l'en-tête garde la vidéo en vue; le **✕** la ferme; elle revient quand on continue à défiler, ou tout de suite avec le bouton **Vedette**. Un clic sur la bande l'agrandit presque plein écran (une rangée de cartes rapetissée reste en bas); « Réduire », **Échap** ou un autre clic revient à la petite bande.
+- Le son s'arrête dès qu'on quitte la grande bande (« Réduire », **Échap**, **✕**, retour en haut de la page) ou le plein écran : la chanson de l'artiste est coupée et mise en pause, la leçon continue sans son.
 - Dans la grande bande, le bouton **Son** passe de la chanson de l'artiste au son du tuto, puis à « coupé ».
 - Si YouTube refuse de lire la leçon ailleurs que chez lui (erreurs 101 ou 150), la vedette montre le clip de l'artiste, sinon une image et un bouton « Ouvrir la vidéo ».
 - Un reel Facebook joue avec le lecteur officiel de Facebook. Un lien qui n'est pas une vidéo (partition, tablature) s'ouvre dans un nouvel onglet.

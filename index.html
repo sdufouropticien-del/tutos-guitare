@@ -515,14 +515,17 @@ function out(v,why){vis='out';try{P?.stopVideo?.()}catch{}$('open').href=v.url;m
 function applyAudio(){const v=cur;if(!v)return;
  if(son==='artiste'&&!trackId(v))son=vis==='track'?'off':'tuto';if(son==='tuto'&&vis==='track')son='artiste';
  const tr=son==='artiste'&&vis!=='track',main=son==='tuto'||son==='artiste'&&vis==='track';
- if(tr)track(v);else if(S&&sready)try{S.pauseVideo()}catch{}
+ if(tr)track(v);else quiet();
  if(vis==='fb'){if(F)try{if(main){F.unmute();F.setVolume(1)}else F.mute()}catch{}}
  else if(P&&ready)try{if(main){P.unMute();P.setVolume(100)}else P.mute()}catch{}
  pill()}
+// La trame se tait pour de bon : coupée et en pause (et si YouTube la relance quand même, on la refait taire).
+const wantTrack=()=>!!cur&&son==='artiste'&&vis!=='track'&&!!trackId(cur);
+function quiet(){if(S&&sready)try{S.mute();S.pauseVideo()}catch{}}
 function track(v){const id=trackId(v);if(!id||api!==true)return;const o={videoId:id,startSeconds:+v.debut||0};if(+v.fin>o.startSeconds)o.endSeconds=+v.fin;sopts=o;
  if(!S){sloaded=o;S=new YT.Player('st',{host:NC,videoId:id,playerVars:{...pv0(o),controls:0,disablekb:1},events:{
    onReady:()=>{sready=true;applyAudio()},
-   onStateChange:e=>{if(e.data===0&&sloaded)e.target.loadVideoById(sloaded)},
+   onStateChange:e=>{if(!wantTrack()){if(e.data===1)quiet();return}if(e.data===0&&sloaded)e.target.loadVideoById(sloaded)},
    onError:e=>{bad.set(sloaded?.videoId,WHY[e.data]||'YouTube refuse de lire cette vidéo ici.');try{e.target.stopVideo()}catch{}applyAudio()}}})}
  else if(sready){S.unMute();S.setVolume(100);if(!eq(sloaded,o)){sloaded=o;S.loadVideoById(o)}else if(S.getPlayerState()!==1)S.playVideo()}}
 // Ce que montre l’écran : la leçon (YouTube ou Facebook); si elle ne peut pas jouer ici, le clip de l’artiste; sinon l’image et un bouton.
@@ -575,6 +578,8 @@ function full(on){const s=$('scr'),f=document.fullscreenElement||document.webkit
 function watch(v,at){if(!inPage(v))return false;band0=false;feat=v.k;full(true);hero(v,true);play(v,false,at??(+v.depart||0));if(vis!=='track'){son='tuto';applyAudio()}mini();return true}
 $('tap').onclick=()=>{compact()?setGrand(true):sound()};
 $('fx').onclick=()=>full(false);
+// En quittant le plein écran, le son s’arrête (sauf dans la bande agrandie, où il fait partie de la bande).
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&!isGrand()&&son!=='off'){son='off';applyAudio()}});
 $('bsrc').onclick=()=>{if(!cur)return;const o=[trackId(cur)&&'artiste',vis!=='track'&&'tuto','off'].filter(Boolean);son=o[(o.indexOf(son)+1)%o.length];applyAudio()};
 let hT;
 // Bande du haut : la vedette suit quand on descend (ou en vue par catégorie).
