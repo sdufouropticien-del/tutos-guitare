@@ -4,7 +4,8 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 
 ## Commandes
 
-- **Clic sur une tuile**, sur « Plein écran » ou sur un segment : la leçon s'ouvre en plein écran dans la page, avec son son et les commandes de YouTube (barre de progression, vitesse). **Échap**, **F** ou « Quitter le plein écran » pour revenir.
+- **Clic sur une tuile**, sur « Lire la leçon », sur « Agrandir » ou sur un segment : c'est **la bande** qui prend tout l'écran (pas la vidéo seule). Un clic sur un segment y mène la leçon au bon moment, avec le son du tuto.
+- **F** : la vidéo seule en plein écran, avec les commandes de YouTube (barre de progression, vitesse); **F** ou « Quitter le plein écran » pour revenir.
 - Clic sur la vedette du haut ou touche **M** : remettre ou couper le son.
 - **Espace** : lecture ou pause (quand la vedette a le focus).
 - **←** / **→** : reculer ou avancer de 10 secondes (quand la vedette a le focus).
@@ -17,7 +18,7 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 
 ## Segments, étoiles et thermomètre
 
-- La bande montre les **segments** de la leçon : chacun est un bouton avec son moment de départ (un clic y mène, en plein écran) et une **étoile** à cocher quand il est appris.
+- La bande montre les **segments** de la leçon : chacun est un bouton avec son moment de départ (un clic y mène, dans la bande en plein écran) et une **étoile** à cocher quand il est appris.
 - Le **thermomètre** (sur la bande et sur la tuile) avance avec les étoiles; quand toutes sont cochées, la leçon est marquée « Appris ».
 - Sans segments, la leçon a **5 étoiles** à cocher selon sa progression.
 - Dans la grande bande : ajouter un segment (titre, moment — le bouton « Ici » prend le moment où la vidéo est rendue) ou l'effacer avec la corbeille (« Annuler » le remet).

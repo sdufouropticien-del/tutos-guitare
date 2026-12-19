@@ -78,7 +78,7 @@ body.grand .screen{z-index:31;top:16px;left:16px;width:var(--vw);height:auto;asp
 .grand #bsite{display:inline;font-size:13px;color:var(--meta)}.grand #bsite:hover{color:#fff}
 .grand .th .thermo{width:min(320px,46vw);height:12px}.grand .th small{font-size:14px}
 .grand #bacts{flex:none;flex-wrap:wrap}
-.grand #bsmall{display:inline-flex;height:40px;font-size:14px}
+.grand #bsmall{display:inline-flex;height:40px;font-size:14px}.grand #bplay{display:none}
 .grand #bson{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 #sw{flex:none;width:160px;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000;border:1px solid var(--line)}#sw iframe{width:100%;height:100%;border:0;display:block}
 #sinfo{flex:1 1 120px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;line-height:1.35;color:var(--meta)}
@@ -147,7 +147,7 @@ body.grand .screen{z-index:31;top:16px;left:16px;width:var(--vw);height:auto;asp
 </style>
 <aside id="band" aria-label="Vidéo en vedette"><div id="bin">
 <div id="bleft"><div id="bhead"><p id="bt"></p><span id="bw"></span><a id="bsite" target="_blank" rel="noopener"></a><span id="bth"></span></div>
-<div id="bacts"><a id="bplay" class="b1" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Plein écran</span></a><button id="bsmall" class="b2" aria-label="Revenir à la petite bande"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15H4m5 0v5m0-5L3 21M15 9h5m-5 0V4m0 5l6-6"/></svg>Réduire</button><button id="bclose" class="bt" aria-label="Fermer la bande de la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+<div id="bacts"><a id="bplay" class="b1" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Agrandir</span></a><button id="bsmall" class="b2" aria-label="Revenir à la petite bande"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15H4m5 0v5m0-5L3 21M15 9h5m-5 0V4m0 5l6-6"/></svg>Réduire</button><button id="bclose" class="bt" aria-label="Fermer la bande de la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
 <div id="bright"><div id="bson"><div id="sw"><div id="st"></div></div><div id="sinfo"><span id="sl"></span><button id="bsrc" class="b2" type="button"></button></div></div>
 <div id="segs"></div>
 <form id="segf" novalidate><input id="sn" maxlength="60" placeholder="Nouveau segment : son titre" aria-label="Titre du nouveau segment"><input id="stm" inputmode="numeric" maxlength="8" placeholder="1:05" aria-label="Début du segment, en minutes et secondes"><button type="button" id="snow" class="b3" aria-label="Prendre le moment où la vidéo est rendue">Ici</button><button class="b2" type="submit">Ajouter</button></form>
@@ -174,7 +174,7 @@ body.grand .screen{z-index:31;top:16px;left:16px;width:var(--vw);height:auto;asp
 </div>
 <div class="copy"><div class="tags"><span class="tag hot" id="hl"></span><span class="tag" id="hc"></span><a class="tag" id="hr" target="_blank" rel="noopener"></a><span class="tag" id="hx" hidden></span></div>
 <h1 id="ht"></h1><p id="hs"></p><span id="hth"></span>
-<div class="acts"><a id="hplay" class="b1" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Lire en plein écran</span></a>
+<div class="acts"><a id="hplay" class="b1" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Lire la leçon</span></a>
 <button id="hfav" class="b2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4L2.8 9.7l6.4-.8z"/></svg><span></span></button></div></div></section>
 <style>
 #head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:32px var(--g) 0}
@@ -218,7 +218,7 @@ kbd{font:600 14px Inter,system-ui,sans-serif;color:#fff;padding:4px 8px;margin-r
 </style>
 <main id="rows"></main>
 <section id="none" class="empty" hidden><h2 id="nt"></h2><p id="np"></p><button id="nb"></button></section>
-<footer><span><kbd>Flèches</kbd>choisir une vidéo</span><span><kbd>Entrée</kbd>lire la leçon en plein écran</span><span><kbd>M</kbd>remettre ou couper le son</span><span><kbd>Espace</kbd>lecture ou pause de la vedette</span><span><kbd>←</kbd><kbd>→</kbd>dans la vedette : reculer ou avancer de 10 secondes</span><span><kbd>F</kbd>plein écran</span><span><kbd>Échap</kbd>quitter le plein écran ou réduire la bande</span></footer>
+<footer><span><kbd>Flèches</kbd>choisir une vidéo</span><span><kbd>Entrée</kbd>ouvrir la leçon dans la grande bande</span><span><kbd>M</kbd>remettre ou couper le son</span><span><kbd>Espace</kbd>lecture ou pause de la vedette</span><span><kbd>←</kbd><kbd>→</kbd>dans la vedette : reculer ou avancer de 10 secondes</span><span><kbd>F</kbd>vidéo seule en plein écran</span><span><kbd>Échap</kbd>réduire la bande</span></footer>
 <style>
 dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:32px;border-radius:12px;background:var(--up);color:var(--ink);border:1px solid var(--line);box-shadow:var(--deep)}
 dialog::backdrop{background:rgba(11,15,25,.72)}
@@ -577,8 +577,9 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||nul
 const fsReq=el=>{try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)?.catch?.(()=>{})}catch{}},fsExit=()=>{try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{})}catch{}};
 // Plein écran de la vidéo seule (touche F, tuile, segment).
 function full(on){const f=fsEl()===$('scr');if(f&&on!==true)fsExit();else if(!f&&on!==false)fsReq($('scr'))}
-// Lire la leçon dans la page : plein écran, son du tuto, au moment voulu. Faux si elle ne peut pas jouer ici.
-function watch(v,at){if(!inPage(v))return false;band0=false;feat=v.k;full(true);hero(v,true);play(v,false,at??(+v.depart||0));if(vis!=='track'){son='tuto';applyAudio()}mini();return true}
+// Ouvrir la leçon : c’est la bande qui prend tout l’écran (pas la vidéo seule). Avec un moment (clic sur un segment),
+// la leçon y saute et son propre son joue; sinon c’est la trame de l’artiste. Faux si la leçon ne peut pas jouer ici.
+function watch(v,at){if(!inPage(v))return false;band0=false;feat=v.k;hero(v,true);play(v,false,at);setGrand(true);if(at!=null&&vis!=='track'){son='tuto';applyAudio()}return true}
 $('tap').onclick=()=>{compact()?setGrand(true):sound()};
 $('fx').onclick=()=>full(false);
 // En quittant le plein écran, le son s’arrête (sauf dans la bande agrandie, où il fait partie de la bande).
@@ -593,10 +594,10 @@ let hT;
 const hdr=document.querySelector('header'),root=document.documentElement;
 let band0=false,grand0=false,wasGrand=false;
 // Agrandir la bande : elle prend tout l’écran (le vrai plein écran du navigateur quand il est permis).
-const setGrand=g=>{grand0=g;if(g&&!fsEl())fsReq(root);mini()};
+const setGrand=g=>{grand0=g;if(g){band0=false;if(!fsEl())fsReq(root)}mini()};
 function mini(){const g=document.body.classList.contains('grid-view'),would=!$('hero').hidden&&(g||$('hero').getBoundingClientRect().bottom<hdr.getBoundingClientRect().bottom+parseFloat(getComputedStyle(root).getPropertyValue('--bh'))+16);
- if(!would){band0=false;grand0=false}
- document.body.classList.toggle('mini',would&&!band0);document.body.classList.toggle('grand',would&&!band0&&grand0);document.body.classList.toggle('noband',band0);document.body.classList.toggle('canband',would);
+ if($('hero').hidden)grand0=false;if(!would&&!grand0)band0=false;
+ document.body.classList.toggle('mini',(would||grand0)&&!band0);document.body.classList.toggle('grand',grand0&&!band0);document.body.classList.toggle('noband',band0);document.body.classList.toggle('canband',would);
  // La bande s’agrandit : la trame de l’artiste part (sinon le son du tuto). Elle rapetisse : le son se coupe.
  const G=isGrand();if(G!==wasGrand){wasGrand=G;son=G?'artiste':'off';applyAudio();if(!G&&fsEl()===root)fsExit()}}
 // Rouvrir la bande : bouton « Vedette », ou continuer à défiler après l’avoir fermée.
@@ -633,8 +634,8 @@ addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.altKey||e.metaKey|
 function hero(h,hover){$('hl').textContent=hover?'Aperçu':h.seen?'Reprendre où tu étais':h.fav?'Un de tes favoris':'Pour commencer';$('hc').textContent=h.cat;$('hr').textContent=src(h.url)+' ↗';$('hr').href=h.url;$('hr').setAttribute('aria-label','Ouvrir sur '+src(h.url));$('ht').textContent=h.title;$('hs').textContent=h.who;$('hs').hidden=!h.who;
  const x=ytId(h.youtube);$('hx').hidden=!x;if(x)$('hx').textContent=`Trame sonore${h.partie?' : '+h.partie:''}${h.debut!=null&&h.fin!=null?` · ${mmss(h.debut)} à ${mmss(h.fin)}`:''}`;
  const ip=inPage(h);$('bt').textContent=h.title;$('bw').textContent=h.who;$('bsite').href=h.url;$('bsite').textContent='Ouvrir sur '+src(h.url);
- for(const b of [$('bplay'),$('hplay')]){b.href=h.url;b.dataset.k=h.k;b.setAttribute('aria-label',(ip?'Lire en plein écran : ':'Ouvrir le lien : ')+h.title)}
- $('bplay').lastElementChild.textContent=ip?'Plein écran':'Ouvrir';$('hplay').lastElementChild.textContent=ip?'Lire en plein écran':'Ouvrir le lien';
+ for(const b of [$('bplay'),$('hplay')]){b.href=h.url;b.dataset.k=h.k;b.setAttribute('aria-label',(ip?'Ouvrir dans la grande bande : ':'Ouvrir le lien : ')+h.title)}
+ $('bplay').lastElementChild.textContent=ip?'Agrandir':'Ouvrir';$('hplay').lastElementChild.textContent=ip?'Lire la leçon':'Ouvrir le lien';
  $('hfav').dataset.f=h.k;$('hfav').setAttribute('aria-pressed',!!h.fav);$('hfav').lastElementChild.textContent=h.fav?'Dans mes favoris':'Ajouter aux favoris';segUI(h)}
 function draw(){
  const all=list(),C=cats(all),raw=$('q').value.trim(),q=norm(raw);if(tab&&!C.includes(tab))tab='';
