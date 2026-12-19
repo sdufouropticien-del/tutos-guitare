@@ -4,7 +4,7 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 
 ## Commandes
 
-- **Clic sur une tuile**, sur « Lire la leçon », sur « Agrandir », sur la petite bande ou sur un segment : la **page de la leçon** s'ouvre et prend tout l'écran (pas la vidéo seule), sous le même en-tête que l'accueil. À gauche : le titre, la progression en grandes étoiles, puis les segments. À droite : la vidéo, et dessous la chanson de l'artiste et le bouton « Lire le tuto ».
+- **Clic sur une tuile**, sur « Lire la leçon », sur « Agrandir », sur la petite bande ou sur un segment : la **page de la leçon** s'ouvre et prend tout l'écran (pas la vidéo seule), sous le même en-tête que l'accueil. À gauche : le titre, la progression en grandes étoiles, puis les segments. À droite : la vidéo, et dessous la barre de lecture, la chanson de l'artiste et les boutons « Lire le tuto » et « Vidéo de l'artiste ».
 - **« Lire »** (petite bande) ou **« Lire le tuto »** (page de la leçon, ou un clic sur la vidéo) : le tuto joue avec son propre son, du début, sans rien agrandir; la chanson de l'artiste se tait. Le même bouton devient « Pause ». Pendant qu'un tuto joue avec son dans la petite bande, survoler une autre tuile ne le remplace pas.
 - **F** : la vidéo seule en plein écran, avec les commandes de YouTube (barre de progression, vitesse); **F** ou « Quitter le plein écran » pour revenir.
 - Clic sur la vedette du haut ou touche **M** : remettre ou couper le son.
@@ -12,7 +12,8 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 - **←** / **→** : reculer ou avancer de 10 secondes (quand la vedette a le focus).
 - Quand on descend, une petite bande sous l'en-tête garde la vidéo en vue; le **✕** la ferme; elle revient quand on continue à défiler, ou tout de suite avec le bouton **Vedette**. Pour quitter la page de la leçon : le bouton **Vidéothèque** de l'en-tête, le nom de l'application, ou **Échap**.
 - Le son s'arrête dès qu'on quitte la page de la leçon (« Vidéothèque », **Échap**, retour en haut de la page) ou le plein écran : la chanson de l'artiste est coupée et mise en pause, la leçon continue sans son.
-- Dans la page de la leçon, le bouton **Son** passe de la chanson de l'artiste au son du tuto, puis à « coupé ».
+- Dans la page de la leçon, le bouton **« Vidéo de l'artiste »** fait jouer la vidéo de l'artiste dans l'espace vidéo, avec son (à partir du passage choisi, puis elle continue); **« Vidéo du tuto »** ramène le tuto où il était, avec son.
+- **Barre de lecture** sous la vidéo : « −10 s », « +10 s » et un curseur pour aller à un moment précis; les flèches **←** / **→** font la même chose.
 - Si YouTube refuse de lire la leçon ailleurs que chez lui (erreurs 101 ou 150), la vedette montre le clip de l'artiste, sinon une image et un bouton « Ouvrir la vidéo ».
 - Un reel Facebook joue avec le lecteur officiel de Facebook. Un lien qui n'est pas une vidéo (partition, tablature) s'ouvre dans un nouvel onglet.
 - Les catégories sont triées : celles qui ont le plus de chansons d'artistes originaux d'abord.

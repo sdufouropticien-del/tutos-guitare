@@ -42,7 +42,7 @@ html{scroll-padding-top:calc(var(--hh) + 16px)}
 #segs{grid-area:segs;align-self:end}
 #bacts{grid-area:acts;display:flex;align-items:center;gap:8px}
 #bleft,#bright,#bcon{display:contents}
-#bson,#segf,#se,#sh,#btags,#bfav,#bsmall,#bsrc,#prog,#band h3{display:none}
+#bson,#segf,#se,#sh,#btags,#bfav,#bsmall,#bsrc,#prog,#bseek,#band h3{display:none}
 #bplay,#bgo{height:40px;padding:0 14px;flex:none}#bgo svg{fill:currentColor}
 #bclose{width:40px;height:40px;padding:0;flex:none;border-radius:9999px}
 #breopen{position:fixed;z-index:19;top:calc(var(--hh) + 8px);right:max(8px,calc(var(--g) - 16px));display:none;height:40px;padding:0 16px;border-radius:9999px;gap:8px;box-shadow:var(--deep)}
@@ -65,7 +65,7 @@ html{scroll-padding-top:calc(var(--hh) + 16px)}
 .note small{display:none;margin-left:8px;font-size:13px;color:var(--meta)}
 /* Page de la leçon : la bande ouverte prend tout l'écran, sous le même en-tête que l'accueil et avec la même lueur.
    À gauche : titre, progression en étoiles, segments. À droite : la vidéo, puis la trame sonore et le bouton « Lire le tuto ». */
-.grand{--pw:clamp(340px,30vw,480px);--gap:clamp(20px,2.6vw,40px);--vw:min(calc(100vw - 2*var(--g) - var(--pw) - var(--gap)),calc((100dvh - var(--hh) - 176px)*16/9));--vh:calc(var(--vw)*9/16)}
+.grand{--pw:clamp(340px,30vw,480px);--gap:clamp(20px,2.6vw,40px);--vw:min(calc(100vw - 2*var(--g) - var(--pw) - var(--gap)),calc((100dvh - var(--hh) - 228px)*16/9));--vh:calc(var(--vw)*9/16)}
 html:has(body.grand){overflow:hidden}
 body.mini:not(.grand) #band{cursor:zoom-in}
 .grand header{z-index:32}.grand .find,.grand #add,.grand #breopen,.grand #bclose,.grand #bplay,.grand #bth{display:none}
@@ -90,6 +90,11 @@ body.grand .screen{z-index:31;top:calc(var(--hh) + 12px);left:auto;right:var(--g
 .grand #bacts{flex:none;display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .grand #bgo{width:auto;height:52px;padding:0 24px 0 18px;font-size:17px}.grand #bgo span{display:inline}
 .grand #bsrc{display:inline-flex;height:52px;padding:0 16px;font-size:15px}
+/* Barre de lecture : reculer, avancer, ou glisser le curseur. */
+.grand #bseek{flex:1 1 100%;display:flex;align-items:center;gap:10px}
+#bseek button{flex:none;height:40px;padding:0 12px;border-radius:6px;font-size:14px}
+#bseek span{flex:none;min-width:40px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--meta)}
+#brange{flex:1;min-width:60px;height:28px;margin:0;accent-color:#fff;cursor:pointer}#brange:disabled{cursor:default;opacity:.5}
 /* Ma progression : de grandes étoiles dorées (une par segment, ou cinq), le compte et le thermomètre. */
 .grand #prog{display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;border-radius:14px;background:linear-gradient(135deg,rgba(245,197,66,.16),rgba(255,255,255,.05) 62%);border:1px solid rgba(245,197,66,.32)}
 .grand #prog.done{background:linear-gradient(135deg,rgba(52,199,123,.2),rgba(255,255,255,.05) 62%);border-color:rgba(52,199,123,.5)}
@@ -118,7 +123,7 @@ body.grand .screen{z-index:31;top:calc(var(--hh) + 12px);left:auto;right:var(--g
 .grand #se:not([hidden]){display:block;font-size:13px;color:var(--err)}
 body.grand #snd{font-size:14px;gap:8px;padding:0 14px;height:36px;inset:auto auto 12px 12px}
 body.grand #fopen{height:36px;padding:0 14px;font-size:14px;inset:8px 8px auto auto}
-@media(max-width:1200px){.grand{--vw:min(calc(100vw - 2*var(--g) - var(--pw) - var(--gap)),calc((100dvh - var(--hh) - 250px)*16/9))}}
+@media(max-width:1200px){.grand{--vw:min(calc(100vw - 2*var(--g) - var(--pw) - var(--gap)),calc((100dvh - var(--hh) - 302px)*16/9))}}
 @media(max-width:900px){.grand{--vw:min(calc(100vw - 2*var(--g)),calc((100dvh - var(--hh) - 150px)*16/9))}
  .grand #band{padding-top:calc(var(--hh) + var(--vh) + 28px);background:linear-gradient(to top,#0B0F19 0%,#0B0F19 45%,rgba(11,15,25,0) 75%),radial-gradient(ellipse 80% 50% at 50% 30%,#B05A22 0%,#4A1C22 48%,#0B0F19 100%)}
  body.grand .screen{left:var(--g);right:auto}
@@ -183,8 +188,8 @@ body.grand #fopen{height:36px;padding:0 14px;font-size:14px;inset:8px 8px auto a
 <form id="segf" novalidate><input id="sn" maxlength="60" placeholder="Titre du segment" aria-label="Titre du nouveau segment"><input id="stm" inputmode="numeric" maxlength="8" placeholder="1:05" aria-label="Début du segment, en minutes et secondes"><button type="button" id="snow" class="b3" aria-label="Prendre le moment où la vidéo est rendue">Ici</button><button class="b2" type="submit">Ajouter</button></form>
 <small id="se" role="alert" hidden></small>
 <small id="sh">Astuce : copie la liste des chapitres dans la description de la vidéo sur YouTube (0:00 Intro, 1:25 Couplet…) et colle-la dans la case du titre. Tous les segments se créent d’un coup.</small></div>
-<div id="bright"><div id="bcon"><div id="bson"><div id="sw"><div id="st"></div></div><div id="sinfo"><h3>Trame sonore de l’artiste</h3><span id="sl"></span></div></div>
-<div id="bacts"><button id="bgo" class="b1" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Lire</span></button><button id="bsrc" class="b2" type="button"></button><a id="bplay" class="b2" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Agrandir</span></a><button id="bclose" class="bt" aria-label="Fermer la bande de la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>
+<div id="bright"><div id="bcon"><div id="bseek"><button id="bm10" class="b3" type="button" aria-label="Reculer de 10 secondes">−10 s</button><span id="bcur">0:00</span><input id="brange" type="range" min="0" max="1000" value="0" disabled aria-label="Position dans la vidéo"><span id="bdur"></span><button id="bp10" class="b3" type="button" aria-label="Avancer de 10 secondes">+10 s</button></div><div id="bson"><div id="sw"><div id="st"></div></div><div id="sinfo"><h3>Chanson de l’artiste</h3><span id="sl"></span></div></div>
+<div id="bacts"><button id="bgo" class="b1" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Lire</span></button><button id="bsrc" class="b2" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3"/></svg><span></span></button><a id="bplay" class="b2" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Agrandir</span></a><button id="bclose" class="bt" aria-label="Fermer la bande de la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>
 </div></aside>
 <button id="breopen" class="b2" aria-label="Rouvrir la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Vedette</button>
 <section id="hero" hidden><div class="glow"></div><div class="fade"></div>
@@ -533,6 +538,7 @@ function segUI(v){$('bth').innerHTML=$('hth').innerHTML=thermo(v);
 // Lecteurs officiels seulement (API IFrame de YouTube sur youtube-nocookie.com, lecteur de Facebook) : rien n’est copié.
 let api=null,P=null,ready=false,made=null,cur=null,opts=null,loop=null,wantAt=null,wasHidden=false;
 let vis='',son='off';            // vis : ce que montre l’écran (yt = leçon YouTube, fb = leçon Facebook, track = clip de l’artiste, out, wait); son : off, tuto ou artiste
+let artV=false,tutoAt=null;      // artV : la vidéo de l’artiste est montrée dans l’espace vidéo, à la place du tuto (bouton « Vidéo de l’artiste »)
 let S=null,sready=false,sopts=null,sloaded=null;   // deuxième lecteur : la trame sonore de l’artiste
 const bad=new Map(),NC='https://www.youtube-nocookie.com',eq=(a,b)=>!!a&&!!b&&a.videoId===b.videoId&&a.startSeconds===b.startSeconds&&a.endSeconds===b.endSeconds;
 const WHY={2:'Le code de cette vidéo YouTube n’est pas valable.',5:'Cette vidéo ne peut pas être lue dans ce navigateur.',100:'Cette vidéo YouTube n’existe plus ou est privée.',101:'Son propriétaire ne permet pas de la lire ailleurs que sur YouTube.',150:'Son propriétaire ne permet pas de la lire ailleurs que sur YouTube.',153:'YouTube refuse de la lire ici.'};
@@ -549,12 +555,12 @@ function mode(m,why){const p=m==='play',f=m==='fb',c=p||f&&!!F;$('ytw').hidden=!
  if(!f&&(fbUrl||$('fcx').firstChild)){fbUrl='';F=null;clearTimeout(fbT);$('fcx').innerHTML=''}
  $('out').hidden=m!=='out';$('why').textContent=why||'';$('why').hidden=!why}
 const PLAY='M8 5.5v13l10.5-6.5z',PAUSE='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z';
-function pill(){const G=isGrand(),on=mainSon()&&playing(),what=vis==='track'?'le clip':'le tuto';
- $('snd').innerHTML=G?I(on?ON:PLAY)+(on?`Son ${vis==='track'?'du clip':'du tuto'} · clic pour mettre en pause`:`Clic : lire ${what} avec son`):I(son==='off'?OFF:ON)+(son==='off'?'Son coupé · clic ou M':son==='tuto'?'Son du tuto · M pour couper':'Son de l’artiste · M pour couper');
+function pill(){const G=isGrand(),on=mainSon()&&playing(),what=vis==='track'?'la chanson':'le tuto';
+ $('snd').innerHTML=G?I(on?ON:PLAY)+(on?`Son ${vis==='track'?'de la chanson':'du tuto'} · clic pour mettre en pause`:`Clic : lire ${what} avec son`):I(son==='off'?OFF:ON)+(son==='off'?'Son coupé · clic ou M':son==='tuto'?'Son du tuto · M pour couper':'Son de l’artiste · M pour couper');
  $('tap').setAttribute('aria-label',compact()?'Agrandir la vedette':G?(on?'Mettre en pause':`Lire ${what} avec son`):son==='off'?'Remettre le son':'Couper le son');
  $('bgo').firstElementChild.firstElementChild.setAttribute('d',on?PAUSE:PLAY);$('bgo').lastElementChild.textContent=on?'Pause':G?`Lire ${what}`:'Lire';$('bgo').setAttribute('aria-label',on?'Mettre en pause':`Lire ${what} avec son`);$('bgo').hidden=!['yt','fb','track'].includes(vis)||vis==='fb'&&!F;
- const t=cur&&trackId(cur);$('sw').hidden=!t||vis==='track';$('bsrc').textContent='Son : '+(son==='artiste'?'artiste':son==='tuto'?'tuto':'coupé');$('bsrc').setAttribute('aria-label','Changer le son. Maintenant : '+(son==='artiste'?'la chanson de l’artiste':son==='tuto'?'le tuto':'coupé'));
- $('sl').textContent=!cur?'':t?[cur.partie&&cur.partie[0].toUpperCase()+cur.partie.slice(1),cur.debut!=null&&cur.fin!=null&&`${mmss(cur.debut)} à ${mmss(cur.fin)}`].filter(Boolean).join(' · ')||'La chanson de l’artiste, en boucle.':'Pas de trame de l’artiste pour ce tuto : c’est le son du tuto qui joue.'}
+ const t=cur&&trackId(cur);$('sw').hidden=!t||vis==='track';$('bsrc').hidden=!canSwap();$('bsrc').lastElementChild.textContent=artV?'Vidéo du tuto':'Vidéo de l’artiste';$('bsrc').setAttribute('aria-label',artV?'Revenir à la vidéo du tuto dans l’espace vidéo':'Voir la vidéo de l’artiste dans l’espace vidéo');
+ $('sl').textContent=!cur?'':artV&&vis==='track'?'Sa vidéo joue à l’écran, avec le son.':t?[cur.partie&&cur.partie[0].toUpperCase()+cur.partie.slice(1),cur.debut!=null&&cur.fin!=null&&`${mmss(cur.debut)} à ${mmss(cur.fin)}`].filter(Boolean).join(' · ')||'La chanson de l’artiste, en boucle.':'Pas de trame de l’artiste pour ce tuto : c’est le son du tuto qui joue.'}
 function out(v,why){vis='out';try{P?.stopVideo?.()}catch{}$('open').href=v.url;mode('out',why)}
 // Le son suit l’état voulu : la trame de l’artiste (deuxième lecteur), le tuto, ou rien.
 function applyAudio(){const v=cur;if(!v)return;
@@ -576,15 +582,15 @@ function track(v){const id=trackId(v);if(!id||api!==true)return;const o={videoId
 // Ce que montre l’écran : la leçon (YouTube ou Facebook); si elle ne peut pas jouer ici, le clip de l’artiste; sinon l’image et un bouton.
 function play(v,force,at){if(!v)return;const same=!!cur&&cur.k===v.k&&cur.url===v.url&&cur.youtube===v.youtube&&cur.debut===v.debut&&cur.fin===v.fin;
  if(!force&&same&&at==null){cur=v;return}
- cur=v;if(!same){son=isGrand()?'artiste':'off';wantAt=null}if(at!=null)wantAt=at;
- const L=lessonId(v),T=trackId(v),t=$('thumb'),s=pic(v);t.hidden=!s||t.dataset.bad===s;if(s){t.onerror=()=>{t.hidden=true;t.dataset.bad=s};if(t.getAttribute('src')!==s)t.src=s}
- if(!L&&isReel(v))return fb(v);
+ cur=v;if(!same){son=isGrand()?'artiste':'off';wantAt=null;artV=false}if(at!=null)wantAt=at;
+ const L0=lessonId(v),T=trackId(v);if(artV&&!T)artV=false;const L=artV?'':L0,t=$('thumb'),s=pic(v);t.hidden=!s||t.dataset.bad===s;if(s){t.onerror=()=>{t.hidden=true;t.dataset.bad=s};if(t.getAttribute('src')!==s)t.src=s}
+ if(!L&&!artV&&isReel(v))return fb(v);
  const id=L||T;
  if(!id){out(v,bad.get(ytId(v.url))||(src(v.url)==='Facebook'?'Cette vidéo Facebook ne peut pas jouer dans la vedette.':ytId(v.url)?'':'Ce lien s’ouvre dans un nouvel onglet.'));return applyAudio()}
  loadApi();if(api===false){out(v,'Le lecteur YouTube ne peut pas se charger ici.');return}
  if(!api){vis='wait';return mode('wait')}
  vis=L?'yt':'track';
- loop=L?{videoId:L,startSeconds:+v.depart||0}:{videoId:T,startSeconds:+v.debut||0};if(!L&&+v.fin>loop.startSeconds)loop.endSeconds=+v.fin;
+ loop=L?{videoId:L,startSeconds:+v.depart||0}:{videoId:T,startSeconds:+v.debut||0};if(!L&&!artV&&+v.fin>loop.startSeconds)loop.endSeconds=+v.fin;
  const was=opts;opts=L&&wantAt!=null?{videoId:L,startSeconds:wantAt}:loop;
  mode('play');
  if(!P){made=opts;P=new YT.Player('yt',{host:NC,videoId:id,playerVars:{...pv0(opts),mute:1},events:{
@@ -626,6 +632,18 @@ function pause(){let on=true;if(vis==='fb'){if(!F)return;try{fbPaused?F.play():F
  if(S&&sready&&son==='artiste'&&vis!=='track')try{on?S.playVideo():S.pauseVideo()}catch{}
  pill()}
 function seek(d){try{if(vis==='fb'){if(F)F.seek(Math.max(0,F.getCurrentPosition()+d))}else if(liveYt())P.seekTo(Math.max(0,P.getCurrentTime()+d),true)}catch{}}
+// Barre de lecture de la page de la leçon : « −10 s », « +10 s », et un curseur pour aller à un moment précis.
+const durOf=()=>{try{return vis==='fb'?(F?.getDuration?.()||0):liveYt()?(P.getDuration?.()||0):0}catch{return 0}};
+const posOf=()=>{try{return(vis==='fb'?(F?F.getCurrentPosition():0):liveYt()?P.getCurrentTime():0)||0}catch{return 0}};
+function seekTo(t){try{if(vis==='fb'){if(F)F.seek(Math.max(0,t))}else if(liveYt())P.seekTo(Math.max(0,t),true)}catch{}}
+let dragging=false;
+function tick(){if(!isGrand())return;const d=durOf(),t=posOf(),r=$('brange');$('bseek').hidden=!['yt','fb','track'].includes(vis)||vis==='fb'&&!F;
+ r.disabled=!d;if(!dragging)r.value=d?Math.round(Math.min(1,t/d)*1000):0;const now=dragging&&d?r.value/1000*d:t;
+ $('bcur').textContent=mmss(now);$('bdur').textContent=d?mmss(d):'';r.setAttribute('aria-valuetext',mmss(now)+(d?' sur '+mmss(d):''))}
+setInterval(tick,500);
+$('brange').oninput=()=>{dragging=true;tick()};
+$('brange').onchange=()=>{const d=durOf();dragging=false;if(d)seekTo($('brange').value/1000*d);tick()};
+$('bm10').onclick=()=>{seek(-10);tick()};$('bp10').onclick=()=>{seek(10);tick()};
 // Moment où la leçon est rendue (pour le bouton « Ici » d’un nouveau segment); null si on ne peut pas le savoir.
 const nowAt=()=>{try{return vis==='fb'?(F?F.getCurrentPosition():null):vis==='yt'&&liveYt()?P.getCurrentTime():null}catch{return null}};
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
@@ -634,7 +652,7 @@ const fsReq=el=>{try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)
 function full(on){const f=fsEl()===$('scr');if(f&&on!==true)fsExit();else if(!f&&on!==false)fsReq($('scr'))}
 // Ouvrir la leçon : c’est la bande qui prend tout l’écran (pas la vidéo seule). Avec un moment (clic sur un segment),
 // la leçon y saute et son propre son joue; sinon c’est la trame de l’artiste. Faux si la leçon ne peut pas jouer ici.
-function watch(v,at){if(!inPage(v))return false;band0=false;feat=v.k;hero(v,true);play(v,false,at);setGrand(true);if(at!=null&&vis!=='track'){son='tuto';applyAudio()}return true}
+function watch(v,at){if(!inPage(v))return false;band0=false;feat=v.k;hero(v,true);const back=artV&&at!=null&&cur?.k===v.k;if(back)artV=false;play(v,back,at);setGrand(true);if(at!=null&&vis!=='track'){son='tuto';applyAudio()}return true}
 $('tap').onclick=()=>{compact()?setGrand(true):isGrand()?lesson():sound()};
 $('bgo').onclick=lesson;
 $('fx').onclick=()=>full(false);
@@ -644,7 +662,14 @@ let fsWas=null;
 for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{const f=fsEl();
  if(!f){if(fsWas===root&&grand0)setGrand(false);else if(!isGrand()&&son!=='off'){son='off';applyAudio()}}
  fsWas=f});
-$('bsrc').onclick=()=>{if(!cur)return;const o=[trackId(cur)&&'artiste',vis!=='track'&&'tuto','off'].filter(Boolean);son=o[(o.indexOf(son)+1)%o.length];applyAudio()};
+// Bouton « Vidéo de l’artiste » / « Vidéo du tuto » : ce qui joue dans l’espace vidéo, avec son propre son.
+// La vidéo de l’artiste part au début du passage choisi et continue; au retour, le tuto reprend où il était.
+const canSwap=()=>!!cur&&!!trackId(cur)&&(!!lessonId(cur)||isReel(cur))&&api!==false;
+function swap(){if(!canSwap())return;
+ if(!artV){tutoAt=nowAt();artV=true;son='artiste';play(cur,true)}
+ else{artV=false;son='tuto';play(cur,true,tutoAt??undefined)}
+ applyAudio()}
+$('bsrc').onclick=swap;
 let hT;
 // Bande du haut : la vedette suit quand on descend (ou en vue par catégorie).
 const hdr=document.querySelector('header'),root=document.documentElement;
@@ -655,7 +680,7 @@ function mini(){const g=document.body.classList.contains('grid-view'),would=!$('
  if($('hero').hidden)grand0=false;if(!would&&!grand0)band0=false;
  document.body.classList.toggle('mini',(would||grand0)&&!band0);document.body.classList.toggle('grand',grand0&&!band0);document.body.classList.toggle('noband',band0);document.body.classList.toggle('canband',would);
  // La bande s’agrandit : la trame de l’artiste part (sinon le son du tuto). Elle rapetisse : le son se coupe.
- const G=isGrand();if(G!==wasGrand){wasGrand=G;son=G?(son==='tuto'?'tuto':'artiste'):'off';applyAudio();if(!G&&fsEl()===root)fsExit()}}
+ const G=isGrand();if(G!==wasGrand){wasGrand=G;son=G?(son==='tuto'?'tuto':'artiste'):'off';if(!G&&artV&&cur){artV=false;play(cur,true)}applyAudio();if(!G&&fsEl()===root)fsExit()}}
 // Rouvrir la bande : bouton « Vedette », ou continuer à défiler après l’avoir fermée.
 let closeY=0;
 function reopen(){band0=false;const v=(feat&&list().find(x=>x.k===feat))||cur;if(v){hero(v,true);play(v,true)}mini()}
@@ -691,7 +716,7 @@ document.addEventListener('mouseout',e=>{const c=e.target.closest?.('#rows .card
 document.addEventListener('focusin',e=>{const t=e.target.closest?.('#rows .tile');if(t)hoverTo(t.dataset.k,200)});
 addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.altKey||e.metaKey||e.repeat&&!/^Arrow/.test(e.key))return;const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.isContentEditable))return;
  const k=e.key.length===1?e.key.toLowerCase():e.key,on=!a||a===document.body||a===$('tap');
- if(k==='m')sound();else if(k==='Escape'&&isGrand()&&fsEl()!==$('scr'))setGrand(false);else if(k==='f')full();else if(k===' '&&on)pause();else if(a===$('tap')&&(k==='ArrowLeft'||k==='ArrowRight'))seek(k==='ArrowLeft'?-10:10);else return;
+ if(k==='m')sound();else if(k==='Escape'&&isGrand()&&fsEl()!==$('scr'))setGrand(false);else if(k==='f')full();else if(k===' '&&on)pause();else if((a===$('tap')||isGrand()&&on)&&(k==='ArrowLeft'||k==='ArrowRight')){seek(k==='ArrowLeft'?-10:10);tick()}else return;
  e.preventDefault();e.stopImmediatePropagation()},true);
 
 function hero(h,hover){$('hl').textContent=hover?'Aperçu':h.seen?'Reprendre où tu étais':h.fav?'Un de tes favoris':'Pour commencer';$('hc').textContent=h.cat;$('hr').textContent=src(h.url)+' ↗';$('hr').href=h.url;$('hr').setAttribute('aria-label','Ouvrir sur '+src(h.url));$('ht').textContent=h.title;$('hs').textContent=h.who;$('hs').hidden=!h.who;
