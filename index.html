@@ -725,18 +725,22 @@ function hero(h,hover){$('hl').textContent=hover?'Aperçu':h.seen?'Reprendre où
  for(const b of [$('bplay'),$('hplay')]){b.href=h.url;b.dataset.k=h.k;b.setAttribute('aria-label',(ip?'Ouvrir dans la grande bande : ':'Ouvrir le lien : ')+h.title)}
  $('bplay').lastElementChild.textContent=ip?'Agrandir':'Ouvrir';$('hplay').lastElementChild.textContent=ip?'Lire la leçon':'Ouvrir le lien';
  $('hfav').dataset.f=h.k;$('hfav').setAttribute('aria-pressed',!!h.fav);$('hfav').lastElementChild.textContent=h.fav?'Dans mes favoris':'Ajouter aux favoris';segUI(h)}
+// Catégories de progression, en plus de la catégorie de la vidéo : selon la part des étoiles cochées.
+// Sur 5 étoiles : 1 ou 2 = début, 3 ou 4 = avancée, 5 = terminée. Avec un autre nombre d’étoiles, la même proportion (moins de la moitié, la moitié ou plus, toutes).
+const NIV=[['Début de progression',(a,b)=>a>0&&a/b<.5],['Progression avancée',(a,b)=>a/b>=.5&&a<b],['Progression terminée',(a,b)=>a>=b]];
+const inCat=(v,c)=>v.cat===c||!!NIV.find(n=>n[0]===c)?.[1](...prog(v));
 function draw(){
- const all=list(),C=cats(all),raw=$('q').value.trim(),q=norm(raw);if(tab&&!C.includes(tab))tab='';
+ const all=list(),C=cats(all),N=NIV.map(n=>n[0]).filter(c=>!C.includes(c)&&all.some(v=>inCat(v,c))),raw=$('q').value.trim(),q=norm(raw);if(tab&&!C.includes(tab)&&!N.includes(tab))tab='';
  const pos={};document.querySelectorAll('.row').forEach(r=>pos[r.dataset.c]=r.scrollLeft);
  const ae=document.activeElement;let back=[];
  if(ae?.closest?.('#tabs'))back=['#tabs '+sel('t',ae.dataset.t)];else if(ae?.id==='hplay'||ae?.id==='hfav')back=['#'+ae.id];
  else if(ae?.closest?.('#rows')){const x=['k','f','e'].find(x=>ae.dataset[x]);if(x)back=[`#rows ul${sel('c',ae.closest('ul').dataset.c)} ${sel(x,ae.dataset[x])}`,'#rows '+sel(x,ae.dataset[x])]}
- $('tabs').innerHTML=[['','Accueil',all.length],...C.map(c=>[c,c,all.filter(v=>v.cat===c).length])].map(([t,n,k])=>`<button class="b3" data-t="${esc(t)}" aria-pressed="${t===tab&&!q}">${esc(n)}<small>${k}</small></button>`).join('');
+ $('tabs').innerHTML=[['','Accueil',all.length],...[...C,...N].map(c=>[c,c,all.filter(v=>inCat(v,c)).length])].map(([t,n,k])=>`<button class="b3" data-t="${esc(t)}" aria-pressed="${t===tab&&!q}">${esc(n)}<small>${k}</small></button>`).join('');
  let R=[],grid=!!(q||tab);
  if(q)R=[['Résultats',all.filter(v=>norm(v.title+' '+v.who+' '+v.cat+' '+(v.partie||'')).includes(q)),0,1]];
- else if(tab)R=[[tab,all.filter(v=>v.cat===tab)]];
+ else if(tab)R=[[tab,all.filter(v=>inCat(v,tab))]];
  else{const fav=all.filter(v=>v.fav),seen=all.filter(v=>v.seen).sort((a,b)=>b.seen-a.seen).slice(0,8);
-  R=[['Mes favoris',fav,0,1],['Regardées récemment',seen,0,1],...C.map(c=>[c,all.filter(v=>v.cat===c),1])]}
+  R=[['Mes favoris',fav,0,1],['Regardées récemment',seen,0,1],...N.map(c=>[c,all.filter(v=>inCat(v,c)),1,1]),...C.map(c=>[c,all.filter(v=>inCat(v,c)),1])]}
  R=R.filter(r=>r[1].length);
  document.body.className=grid?'grid-view':'home';
  $('head').hidden=!grid||!R.length;if(grid&&R.length){$('pt').textContent=R[0][0];$('pn').textContent=nb(R[0][1].length)}

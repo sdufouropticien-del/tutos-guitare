@@ -22,6 +22,7 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 
 - La bande montre les **segments** de la leçon : chacun est un bouton avec son moment de départ (un clic y mène, dans la page de la leçon, avec le son du tuto) et une **étoile** à cocher quand il est appris.
 - Le **thermomètre** (sur la bande et sur la tuile) avance avec les étoiles; quand toutes sont cochées, la leçon est marquée « Appris ».
+- **Catégories de progression** : une vidéo paraît aussi, en plus de sa catégorie, dans « Début de progression » (1 ou 2 étoiles sur 5), « Progression avancée » (3 ou 4) ou « Progression terminée » (toutes). Avec un autre nombre d'étoiles, c'est la même proportion : moins de la moitié, la moitié ou plus, toutes. Une vidéo sans étoile n'est dans aucune des trois; un niveau vide n'est pas affiché.
 - Sans segments, la leçon a **5 étoiles** à cocher selon sa progression. Dans la page de la leçon, « Ma progression » montre de grandes étoiles : cinq, ou une par segment.
 - Dans la page de la leçon : ajouter un segment (titre, moment — le bouton « Ici » prend le moment où la vidéo est rendue) ou l'effacer avec la corbeille (« Annuler » le remet).
 - **Créer tous les segments d'un coup** : sur YouTube, copier la liste des chapitres dans la description de la vidéo (« 0:00 Intro », « 1:25 Couplet »…), puis la coller dans la case « Titre du segment ».
