@@ -41,6 +41,7 @@ html{scroll-padding-top:calc(var(--hh) + 16px)}
 #bth{grid-column:2;grid-row:1}
 #segs{grid-area:segs;align-self:end}
 #bacts{grid-area:acts;display:flex;align-items:center;gap:8px}
+#bleft,#bright{display:contents}
 #bson,#segf,#se,#bsite,#bsmall{display:none}
 #bplay{height:40px;padding:0 14px;flex:none}#bplay svg{fill:currentColor}
 #bclose{width:40px;height:40px;padding:0;flex:none;border-radius:9999px}
@@ -62,42 +63,41 @@ html{scroll-padding-top:calc(var(--hh) + 16px)}
 .sx{display:none!important}
 .note{display:flex;align-items:center;gap:2px}.note button{width:34px;height:32px;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--meta);display:grid;place-items:center}
 .note small{display:none;margin-left:8px;font-size:13px;color:var(--meta)}
-/* Mode grand : un clic sur la bande l'étend presque plein écran; une rangée rapetissée reste en bas. */
-.grand{--bh:max(320px,min(calc(100dvh - var(--hh) - 232px),calc((100vw - 520px)*9/16 + 16px)))}
+/* Mode grand : un clic sur la bande lui fait prendre tout l'écran (vidéo et titre à gauche, son et segments à droite). */
+.grand{--vw:min(calc(100vw - 452px),calc((100dvh - 190px)*16/9));--vh:calc(var(--vw)*9/16)}
+html:has(body.grand){overflow:hidden}
 body.mini:not(.grand) #band{cursor:zoom-in}
-.grand #band{cursor:zoom-out;padding:12px 12px 12px calc(min((var(--bh) - 16px)*16/9,100vw - 520px) + 24px)}
-.grand #bin{display:flex;flex-direction:column;align-items:stretch;gap:10px;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
-.grand #bin>*{flex:none}
-.grand #bhead{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.grand #bt{font-size:clamp(18px,2vw,26px);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.grand #bw{font-size:14px}
-.grand .th .thermo{width:min(240px,46vw);height:12px}.grand .th small{font-size:14px}
-.grand #bson{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;cursor:default}
+.grand #band{z-index:30;top:0;margin:0;height:100dvh;padding:16px;border:0;border-radius:0;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+body.grand .screen{z-index:31;top:16px;left:16px;width:var(--vw);height:auto;aspect-ratio:16/9;border-radius:12px}
+.grand #bin{display:flex;align-items:stretch;gap:20px}
+.grand #bleft{flex:none;width:var(--vw);padding-top:calc(var(--vh) + 16px);display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;justify-content:space-between;gap:12px 16px}
+.grand #bright{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
+.grand #bhead{flex:1 1 320px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.grand #bt{font-size:clamp(20px,2.2vw,32px);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.grand #bw{font-size:15px}
+.grand #bsite{display:inline;font-size:13px;color:var(--meta)}.grand #bsite:hover{color:#fff}
+.grand .th .thermo{width:min(320px,46vw);height:12px}.grand .th small{font-size:14px}
+.grand #bacts{flex:none;flex-wrap:wrap}
+.grand #bsmall{display:inline-flex;height:40px;font-size:14px}
+.grand #bson{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 #sw{flex:none;width:160px;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000;border:1px solid var(--line)}#sw iframe{width:100%;height:100%;border:0;display:block}
 #sinfo{flex:1 1 120px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;line-height:1.35;color:var(--meta)}
 #bsrc{height:36px;padding:0 14px;font-size:14px}
-.grand #segs{flex:1 1 auto;min-height:88px;overflow-y:auto;scrollbar-width:thin;align-self:stretch}
+.grand #segs{flex:1 1 auto;align-self:stretch;min-height:0;overflow-y:auto;scrollbar-width:thin}
 .grand #segs ul{flex-direction:column;overflow:visible;gap:4px}
-.grand .sg{height:36px;border-radius:8px}.grand .sk{width:40px}.grand .sj{flex:1;max-width:none;justify-content:flex-start;font-size:14px;border-radius:8px}
+.grand .sg{height:40px;border-radius:8px}.grand .sk{width:40px}.grand .sj{flex:1;max-width:none;justify-content:flex-start;font-size:15px;border-radius:8px}
 .grand .sx{display:inline-flex!important;width:40px;padding:0;color:var(--meta);border-radius:8px}.grand .sx:hover{color:var(--err)}.sx svg{width:18px;height:18px}
-.grand .note small{display:block}
-.grand #segf{display:grid;grid-template-columns:minmax(0,1fr) 72px auto auto;gap:6px;cursor:default}
+.grand .note{flex-wrap:wrap}.grand .note small{display:block}
+.grand #segf{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 72px auto auto;gap:6px}
 #segf input{height:40px;padding:0 10px;border-radius:6px;background:var(--s);border:1px solid var(--strong);font-size:14px;font-weight:500}
 #segf button{height:40px;padding:0 12px;font-size:14px}
-.grand #se:not([hidden]){display:block;font-size:13px;color:var(--err)}
-.grand #bacts{flex-wrap:wrap;margin-top:auto;position:sticky;bottom:0;z-index:1;padding-top:8px;background:#161B28}
-.grand #bsmall{display:inline-flex;height:40px;font-size:14px}.grand #bsite{display:inline;font-size:13px;color:var(--meta)}.grand #bsite:hover{color:#fff}
+.grand #se:not([hidden]){display:block;flex:none;font-size:13px;color:var(--err)}
 .grand #snd{font-size:14px;gap:8px;padding:0 14px;height:36px;inset:auto auto 12px 12px}
 .grand #fopen{height:36px;padding:0 14px;font-size:14px;inset:8px 8px auto auto}
-body.grand .screen{width:min(calc((var(--bh) - 16px)*16/9),calc(100vw - 520px));height:auto;aspect-ratio:16/9}
-.grand #tabs,.grand #head,.grand footer{display:none}
-.grand .rh h2{font-size:16px}.grand .rh small{font-size:12px}.grand .rh .ar,.grand .rh .bt{display:none}
-.grand .row{padding:8px var(--g) 24px;gap:12px}
-.grand .card{flex-basis:150px}.grand .row.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.grand .art{padding:8px}.grand .art b{font-size:12px}.grand .meta{min-height:36px;font-size:12px;padding:0 40px 0 8px}.grand .meta em{display:none}
-.grand .ic{width:32px;height:32px}.grand .ic.e{bottom:2px;right:2px}
-.grand .badge{height:20px;font-size:11px;padding:0 8px}
-@media(max-width:760px){.grand{--bh:max(340px,calc(100dvh - var(--hh) - 196px))}.grand #bw{display:none}.grand #band{padding:calc((100vw - 48px)*9/16 + 20px) 12px 12px}body.grand .screen{width:calc(100vw - 48px)}#sw{width:120px}.grand #bt{font-size:17px}}
+@media(max-width:900px){.grand{--vw:calc(100vw - 24px)}.grand #band{padding:calc(var(--vh) + 24px) 12px 12px}body.grand .screen{top:12px;left:12px}
+ .grand #bin{flex-direction:column;gap:10px;overflow-y:auto;scrollbar-width:thin}.grand #bleft,.grand #bright{display:contents}.grand #bin>*>*{flex:none}
+ .grand #bhead{order:1}.grand #bson{order:2}.grand #segs{order:3;overflow:visible}.grand #se{order:4}.grand #segf{order:5}.grand #bacts{order:6;position:sticky;bottom:0;z-index:1;padding-top:8px;background:var(--bg)}
+ .grand #bt{font-size:18px}#sw{width:120px}}
 .grid-view.noband{padding-top:calc(var(--hh) + 8px)}
 @media(max-width:900px){:root{--bh:96px}#bw{display:none}#bplay span{display:none}#bplay{width:44px;padding:0}.grand #bplay{width:auto;padding:0 14px}.grand #bplay span{display:inline}}
 @media(max-width:600px){:root{--bh:88px}#band{padding-right:8px}#bin{gap:4px 6px}#bt{font-size:13px}.thermo{width:44px}body:not(.grand) #bplay{display:none}}
@@ -146,12 +146,12 @@ body.grand .screen{width:min(calc((var(--bh) - 16px)*16/9),calc(100vw - 520px));
 @media(max-width:480px){#hero{padding-top:160px}}
 </style>
 <aside id="band" aria-label="Vidéo en vedette"><div id="bin">
-<div id="bhead"><p id="bt"></p><span id="bw"></span><a id="bsite" target="_blank" rel="noopener"></a><span id="bth"></span></div>
-<div id="bson"><div id="sw"><div id="st"></div></div><div id="sinfo"><span id="sl"></span><button id="bsrc" class="b2" type="button"></button></div></div>
+<div id="bleft"><div id="bhead"><p id="bt"></p><span id="bw"></span><a id="bsite" target="_blank" rel="noopener"></a><span id="bth"></span></div>
+<div id="bacts"><a id="bplay" class="b1" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Plein écran</span></a><button id="bsmall" class="b2" aria-label="Revenir à la petite bande"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15H4m5 0v5m0-5L3 21M15 9h5m-5 0V4m0 5l6-6"/></svg>Réduire</button><button id="bclose" class="bt" aria-label="Fermer la bande de la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+<div id="bright"><div id="bson"><div id="sw"><div id="st"></div></div><div id="sinfo"><span id="sl"></span><button id="bsrc" class="b2" type="button"></button></div></div>
 <div id="segs"></div>
 <form id="segf" novalidate><input id="sn" maxlength="60" placeholder="Nouveau segment : son titre" aria-label="Titre du nouveau segment"><input id="stm" inputmode="numeric" maxlength="8" placeholder="1:05" aria-label="Début du segment, en minutes et secondes"><button type="button" id="snow" class="b3" aria-label="Prendre le moment où la vidéo est rendue">Ici</button><button class="b2" type="submit">Ajouter</button></form>
-<small id="se" role="alert" hidden></small>
-<div id="bacts"><a id="bplay" class="b1" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Plein écran</span></a><button id="bsmall" class="b2" aria-label="Revenir à la petite bande"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15H4m5 0v5m0-5L3 21M15 9h5m-5 0V4m0 5l6-6"/></svg>Réduire</button><button id="bclose" class="bt" aria-label="Fermer la bande de la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<small id="se" role="alert" hidden></small></div>
 </div></aside>
 <button id="breopen" class="b2" aria-label="Rouvrir la vedette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Vedette</button>
 <section id="hero" hidden><div class="glow"></div><div class="fade"></div>
@@ -228,7 +228,7 @@ form{display:flex;flex-direction:column;gap:20px}
 .fld small,.er{font-size:14px;line-height:1.4}.er{display:flex;align-items:center;gap:8px;color:var(--err)}.er svg{width:16px;height:16px}
 input[aria-invalid=true]{border-color:var(--err)}
 .act{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}#del{margin-left:auto;color:var(--err)}
-#toast{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:4px 4px 4px 24px;border-radius:9999px;background:#fff;color:#0B0F19;font-weight:600;box-shadow:var(--deep);width:max-content;max-width:calc(100vw - 32px)}
+#toast{position:fixed;z-index:40;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:4px 4px 4px 24px;border-radius:9999px;background:#fff;color:#0B0F19;font-weight:600;box-shadow:var(--deep);width:max-content;max-width:calc(100vw - 32px)}
 #toast button{height:48px;padding:0 20px;border-radius:9999px;background:#0B0F19;border:0;color:#fff}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate><h2 id="dt">Ajouter une vidéo</h2>
@@ -573,24 +573,32 @@ function pause(){let on=true;if(vis==='fb'){if(!F)return;try{fbPaused?F.play():F
 function seek(d){try{if(vis==='fb'){if(F)F.seek(Math.max(0,F.getCurrentPosition()+d))}else if(liveYt())P.seekTo(Math.max(0,P.getCurrentTime()+d),true)}catch{}}
 // Moment où la leçon est rendue (pour le bouton « Ici » d’un nouveau segment); null si on ne peut pas le savoir.
 const nowAt=()=>{try{return vis==='fb'?(F?F.getCurrentPosition():null):vis==='yt'&&liveYt()?P.getCurrentTime():null}catch{return null}};
-function full(on){const s=$('scr'),f=document.fullscreenElement||document.webkitFullscreenElement;try{if(f&&on!==true)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else if(!f&&on!==false)(s.requestFullscreen||s.webkitRequestFullscreen).call(s)?.catch?.(()=>{})}catch{}}
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+const fsReq=el=>{try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)?.catch?.(()=>{})}catch{}},fsExit=()=>{try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{})}catch{}};
+// Plein écran de la vidéo seule (touche F, tuile, segment).
+function full(on){const f=fsEl()===$('scr');if(f&&on!==true)fsExit();else if(!f&&on!==false)fsReq($('scr'))}
 // Lire la leçon dans la page : plein écran, son du tuto, au moment voulu. Faux si elle ne peut pas jouer ici.
 function watch(v,at){if(!inPage(v))return false;band0=false;feat=v.k;full(true);hero(v,true);play(v,false,at??(+v.depart||0));if(vis!=='track'){son='tuto';applyAudio()}mini();return true}
 $('tap').onclick=()=>{compact()?setGrand(true):sound()};
 $('fx').onclick=()=>full(false);
 // En quittant le plein écran, le son s’arrête (sauf dans la bande agrandie, où il fait partie de la bande).
-for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&!isGrand()&&son!=='off'){son='off';applyAudio()}});
+// À la sortie d’un plein écran : si c’était celui de la bande, elle rapetisse; sinon le son s’arrête (sauf dans la bande agrandie).
+let fsWas=null;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{const f=fsEl();
+ if(!f){if(fsWas===root&&grand0)setGrand(false);else if(!isGrand()&&son!=='off'){son='off';applyAudio()}}
+ fsWas=f});
 $('bsrc').onclick=()=>{if(!cur)return;const o=[trackId(cur)&&'artiste',vis!=='track'&&'tuto','off'].filter(Boolean);son=o[(o.indexOf(son)+1)%o.length];applyAudio()};
 let hT;
 // Bande du haut : la vedette suit quand on descend (ou en vue par catégorie).
 const hdr=document.querySelector('header'),root=document.documentElement;
 let band0=false,grand0=false,wasGrand=false;
-const setGrand=g=>{grand0=g;mini()};
+// Agrandir la bande : elle prend tout l’écran (le vrai plein écran du navigateur quand il est permis).
+const setGrand=g=>{grand0=g;if(g&&!fsEl())fsReq(root);mini()};
 function mini(){const g=document.body.classList.contains('grid-view'),would=!$('hero').hidden&&(g||$('hero').getBoundingClientRect().bottom<hdr.getBoundingClientRect().bottom+parseFloat(getComputedStyle(root).getPropertyValue('--bh'))+16);
  if(!would){band0=false;grand0=false}
  document.body.classList.toggle('mini',would&&!band0);document.body.classList.toggle('grand',would&&!band0&&grand0);document.body.classList.toggle('noband',band0);document.body.classList.toggle('canband',would);
  // La bande s’agrandit : la trame de l’artiste part (sinon le son du tuto). Elle rapetisse : le son se coupe.
- const G=isGrand();if(G!==wasGrand){wasGrand=G;son=G?'artiste':'off';applyAudio()}}
+ const G=isGrand();if(G!==wasGrand){wasGrand=G;son=G?'artiste':'off';applyAudio();if(!G&&fsEl()===root)fsExit()}}
 // Rouvrir la bande : bouton « Vedette », ou continuer à défiler après l’avoir fermée.
 let closeY=0;
 function reopen(){band0=false;const v=(feat&&list().find(x=>x.k===feat))||cur;if(v){hero(v,true);play(v,true)}mini()}
@@ -605,7 +613,7 @@ $('band').addEventListener('click',e=>{const b=e.target.closest('[data-ok],[data
   else if('n' in d)save(v.k,{note:+d.n===(v.note|0)?+d.n-1:+d.n});
   else if(!watch(v,s[d.j].t))window.open(v.url,'_blank','noopener');
   return}
- if(e.target.closest('a,button,input,form,#bson'))return;setGrand(!grand0)});
+ if(e.target.closest('a,button,input,form,#bson')||grand0)return;setGrand(true)});
 $('snow').onclick=()=>{const t=nowAt();if(t!=null)$('stm').value=mmss(t);$('stm').focus()};
 $('segf').onsubmit=e=>{e.preventDefault();const v=bandV();if(!v)return;const nom=$('sn').value.trim(),t=secs($('stm').value),er=!nom?'Donne un titre au segment.':t==null||Number.isNaN(t)?'Écris le début en minutes et secondes, par exemple 1:05.':'';
  $('se').textContent=er;$('se').hidden=!er;if(er){(nom?$('stm'):$('sn')).focus();return}
@@ -613,13 +621,13 @@ $('segf').onsubmit=e=>{e.preventDefault();const v=bandV();if(!v)return;const nom
 $('bclose').onclick=()=>{band0=true;grand0=false;closeY=scrollY;if(vis==='fb'){fbUrl='';F=null;clearTimeout(fbT);$('fcx').innerHTML=''}try{P?.pauseVideo?.()}catch{}mini();son='off';applyAudio()};
 const hh=()=>{root.style.setProperty('--hh',hdr.offsetHeight+16+'px');mini()};
 new ResizeObserver(hh).observe(hdr);addEventListener('scroll',()=>{if(band0&&Math.abs(scrollY-closeY)>350)reopen();else mini()},{passive:true});addEventListener('resize',mini);
-const hoverTo=(k,ms)=>{clearTimeout(hT);hT=setTimeout(()=>{const v=list().find(x=>x.k===k);if(!v||$('hero').hidden||band0||document.fullscreenElement)return;feat=k;hero(v,true);play(v);mini()},ms)};
+const hoverTo=(k,ms)=>{clearTimeout(hT);hT=setTimeout(()=>{const v=list().find(x=>x.k===k);if(!v||$('hero').hidden||band0||fsEl())return;feat=k;hero(v,true);play(v);mini()},ms)};
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('#rows .card');if(c&&!c.contains(e.relatedTarget))hoverTo(c.querySelector('.tile').dataset.k,350)});
 document.addEventListener('mouseout',e=>{const c=e.target.closest?.('#rows .card');if(c&&!c.contains(e.relatedTarget))clearTimeout(hT)});
 document.addEventListener('focusin',e=>{const t=e.target.closest?.('#rows .tile');if(t)hoverTo(t.dataset.k,200)});
 addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.altKey||e.metaKey||e.repeat&&!/^Arrow/.test(e.key))return;const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.isContentEditable))return;
  const k=e.key.length===1?e.key.toLowerCase():e.key,on=!a||a===document.body||a===$('tap');
- if(k==='m')sound();else if(k==='Escape'&&isGrand()&&!document.fullscreenElement)setGrand(false);else if(k==='f')full();else if(k===' '&&on)pause();else if(a===$('tap')&&(k==='ArrowLeft'||k==='ArrowRight'))seek(k==='ArrowLeft'?-10:10);else return;
+ if(k==='m')sound();else if(k==='Escape'&&isGrand()&&fsEl()!==$('scr'))setGrand(false);else if(k==='f')full();else if(k===' '&&on)pause();else if(a===$('tap')&&(k==='ArrowLeft'||k==='ArrowRight'))seek(k==='ArrowLeft'?-10:10);else return;
  e.preventDefault();e.stopImmediatePropagation()},true);
 
 function hero(h,hover){$('hl').textContent=hover?'Aperçu':h.seen?'Reprendre où tu étais':h.fav?'Un de tes favoris':'Pour commencer';$('hc').textContent=h.cat;$('hr').textContent=src(h.url)+' ↗';$('hr').href=h.url;$('hr').setAttribute('aria-label','Ouvrir sur '+src(h.url));$('ht').textContent=h.title;$('hs').textContent=h.who;$('hs').hidden=!h.who;
