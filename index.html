@@ -153,7 +153,7 @@ main{padding-top:32px}.grid-view main{padding-top:8px}
 .card{position:relative;flex:0 0 320px;scroll-snap-align:start;overflow:hidden;border-radius:12px;background:var(--s);border:1px solid var(--line);transition:transform var(--ease),box-shadow var(--ease),border-color 250ms}
 .card:hover,.card:focus-within{transform:scale(1.04);box-shadow:var(--deep),0 0 20px rgba(255,255,255,.18);border-color:var(--strong);z-index:2}
 .tile{display:block;border-radius:12px;color:inherit;text-decoration:none}.card :focus-visible{outline-offset:-3px}
-.art{aspect-ratio:16/9;display:flex;align-items:flex-end;padding:16px 16px 12px}
+.art{aspect-ratio:16/9;display:flex;align-items:flex-end;padding:16px 16px 12px;background-size:cover;background-position:center}
 .art b{font-size:18px;line-height:1.2;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
 .meta{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 56px 0 16px;color:var(--meta)}
 .meta span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta i{flex:none;font-style:normal;font-size:14px;color:var(--mute)}
@@ -200,6 +200,30 @@ const BL='Blues',EX='Exercices et technique',AC='Accords et rythme',RO='Riffs ro
 // Extrait joué dans la vedette, par vidéo : [code YouTube, début (s), fin (s), nom du passage].
 // Le code est celui du clip officiel (sinon une vidéo officielle de l’artiste), vérifié le 19 décembre 2026 :
 // chaîne officielle, intégration permise sur ordinateur et sur Android. Les minutages sont à vérifier à l’oreille.
+// Image de chaque tuile quand la leçon n'a pas d'extrait d'artiste : la vignette d'une vidéo
+// YouTube vérifiée, en lien direct avec le titre (chanson emblématique du style, ou leçon du sujet).
+const IMAGES={
+'1252503770411516':'bSfqNEvykv0',
+'24889554450630572':'9x9x3aAF8GA',
+'1673814989968187':'8HgpUuItyZE',
+'852216033921619':'sV1e-iSo5As',
+'28872856218966799':'kseSoguuiCs',
+'2072480239955595':'I3MTGhRC82s',
+'3792016044348451':'b3DiqrcN7_s',
+'962905046657880':'RHfzegyFTmI',
+'2230716051130086':'FuOUjbzq69E',
+'1151955450614329':'K6qj09OHvjw',
+'https://www.facebook.com/share/p/1CYSVM8EJQ/':'bx1Bh8ZvH84',
+'4564769367084105':'4AX1c2YsBNs',
+'1177778370827897':'cQO64RUz3lU',
+'1084980966949742':'PvnP5CiRvZI',
+'953488157066628':'wNaYyjCwQqk',
+'734151586327568':'4ly92FW3rmQ',
+'1399460292350102':'AhcttcXcRYY',
+'835767692381132':'WfxqpVd27Bs',
+'1438386804692370':'3Y9yhfr8cCQ',
+'1983882732318658':'UN6tcdiqELk'
+};
 const EXTRAITS={
 '1475543231353817':["LPf9MVTFUrA", 0, 35, "le riff d’ouverture (concert 1968)"],
 '2896037900593449':["HTDjD_UdJYs", 10, 50, "le riff et le hurlement (concert 1964)"],
@@ -276,7 +300,7 @@ const BASE=[
 [CL,'Greensleeves','Ardeshir Guitar','1932094387714278'],
 [CL,'Allegro de Giuliani, pour débutants','Mohammad Lameei','1732173857983110'],
 [CL,'Mirage, romance facile','Mohammad Lameei','1983882732318658']
-].map(([cat,title,who,u])=>{const[youtube='',debut=null,fin=null,partie='']=EXTRAITS[u]||[];return{k:'b'+u.replace(/\W+/g,'').slice(-24),cat,title,who,url:/^\d+$/.test(u)?'https://www.facebook.com/reel/'+u:u,youtube,debut,fin,partie}});
+].map(([cat,title,who,u])=>{const[youtube='',debut=null,fin=null,partie='']=EXTRAITS[u]||[];return{k:'b'+u.replace(/\W+/g,'').slice(-24),cat,title,who,url:/^\d+$/.test(u)?'https://www.facebook.com/reel/'+u:u,youtube,debut,fin,partie,image:IMAGES[u]||''}});
 const ORDER=[BL,EX,AC,RO,FI,CL],TOP=['Fingerpicking en cours','Fingerpicking','Strumming'];
 const TINT=['#1C6079','#8A3A1F','#1F6B5C','#8C2B2B','#7A6A1E','#4F3880','#7A2443','#27507D','#84501C','#3F5670','#5E4630','#6B2A6B'];
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -301,8 +325,10 @@ const cats=l=>{const C=[...new Set([...TOP,...ORDER,...l.map(v=>v.cat)])].filter
  return C.map((c,i)=>[c,i]).sort((a,b)=>n(b[0])-n(a[0])||a[1]-b[1]).map(x=>x[0])};
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const tint=c=>{const i=[...ORDER,...TOP].indexOf(c);return TINT[i<0?9+hash(c)%3:i]};
+// Image de la tuile : la vignette YouTube de la chanson (souvent la pochette ou le clip); sinon le dessin.
+const pic=v=>{const id=ytId(v.youtube)||ytId(v.image||'')||ytId(v.url);return id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:''};
 const art=k=>{const f=68+hash(k)%30;return`linear-gradient(to top,rgba(11,15,25,.96) 0%,rgba(11,15,25,.96) 30%,rgba(11,15,25,0) 85%),radial-gradient(circle at ${Math.round(f*1.5)+3}px 22%,rgba(255,255,255,.24) 0 6px,rgba(255,255,255,0) 7px),repeating-linear-gradient(0deg,rgba(255,255,255,0) 0 23px,rgba(255,255,255,.24) 23px 24px),repeating-linear-gradient(90deg,rgba(11,15,25,0) 0 ${f}px,rgba(11,15,25,.72) ${f}px ${f+3}px)`};
-const tile=(v,mixed)=>`<li class="card"><a class="tile" data-k="${esc(v.k)}" href="${esc(v.url)}" target="_blank" rel="noopener"><div class="art" style="background-color:${tint(v.cat)};background-image:${art(v.k)}"><b>${esc(v.title)}</b></div><div class="meta"><span>${esc(v.who)}</span><i>${esc(src(v.url))}</i></div></a>
+const tile=(v,mixed)=>`<li class="card"><a class="tile" data-k="${esc(v.k)}" href="${esc(v.url)}" target="_blank" rel="noopener"><div class="art" style="background-color:${tint(v.cat)};background-image:${pic(v)?`linear-gradient(to top,rgba(11,15,25,.96) 0%,rgba(11,15,25,.88) 24%,rgba(11,15,25,0) 72%),url(${pic(v)})`:art(v.k)}"><b>${esc(v.title)}</b></div><div class="meta"><span>${esc(v.who)}</span><i>${esc(src(v.url))}</i></div></a>
 ${mixed&&/en cours/i.test(v.cat)?'<span class="badge">En cours</span>':''}<button class="ic f" data-f="${esc(v.k)}" aria-pressed="${!!v.fav}" aria-label="${v.fav?'Retirer des favoris':'Ajouter aux favoris'} : ${esc(v.title)}">${I(STAR)}</button>
 <button class="ic e" data-e="${esc(v.k)}" aria-label="Modifier : ${esc(v.title)}">${I('M4 20l1-5L16 4l4 4L9 19z')}</button></li>`;
 
