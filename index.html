@@ -590,7 +590,7 @@ function play(v,force,at){if(!v)return;const same=!!cur&&cur.k===v.k&&cur.url===
  loadApi();if(api===false){out(v,'Le lecteur YouTube ne peut pas se charger ici.');return}
  if(!api){vis='wait';return mode('wait')}
  vis=L?'yt':'track';
- loop=L?{videoId:L,startSeconds:+v.depart||0}:{videoId:T,startSeconds:+v.debut||0};if(!L&&!artV&&+v.fin>loop.startSeconds)loop.endSeconds=+v.fin;
+ loop=L?{videoId:L,startSeconds:+v.depart||0}:{videoId:T,startSeconds:artV?0:+v.debut||0};if(!L&&!artV&&+v.fin>loop.startSeconds)loop.endSeconds=+v.fin;
  const was=opts;opts=L&&wantAt!=null?{videoId:L,startSeconds:wantAt}:loop;
  mode('play');
  if(!P){made=opts;P=new YT.Player('yt',{host:NC,videoId:id,playerVars:{...pv0(opts),mute:1},events:{
@@ -663,7 +663,7 @@ for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventL
  if(!f){if(fsWas===root&&grand0)setGrand(false);else if(!isGrand()&&son!=='off'){son='off';applyAudio()}}
  fsWas=f});
 // Bouton « Vidéo de l’artiste » / « Vidéo du tuto » : ce qui joue dans l’espace vidéo, avec son propre son.
-// La vidéo de l’artiste part au début du passage choisi et continue; au retour, le tuto reprend où il était.
+// La vidéo de l’artiste joue en entier, du début; au retour, le tuto reprend où il était.
 const canSwap=()=>!!cur&&!!trackId(cur)&&(!!lessonId(cur)||isReel(cur))&&api!==false;
 function swap(){if(!canSwap())return;
  if(!artV){tutoAt=nowAt();artV=true;son='artiste';play(cur,true)}

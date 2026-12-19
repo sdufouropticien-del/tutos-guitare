@@ -12,7 +12,7 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 - **←** / **→** : reculer ou avancer de 10 secondes (quand la vedette a le focus).
 - Quand on descend, une petite bande sous l'en-tête garde la vidéo en vue; le **✕** la ferme; elle revient quand on continue à défiler, ou tout de suite avec le bouton **Vedette**. Pour quitter la page de la leçon : le bouton **Vidéothèque** de l'en-tête, le nom de l'application, ou **Échap**.
 - Le son s'arrête dès qu'on quitte la page de la leçon (« Vidéothèque », **Échap**, retour en haut de la page) ou le plein écran : la chanson de l'artiste est coupée et mise en pause, la leçon continue sans son.
-- Dans la page de la leçon, le bouton **« Vidéo de l'artiste »** fait jouer la vidéo de l'artiste dans l'espace vidéo, avec son (à partir du passage choisi, puis elle continue); **« Vidéo du tuto »** ramène le tuto où il était, avec son.
+- Dans la page de la leçon, le bouton **« Vidéo de l'artiste »** fait jouer la vidéo de l'artiste dans l'espace vidéo, avec son, en entier et du début; **« Vidéo du tuto »** ramène le tuto où il était, avec son.
 - **Barre de lecture** sous la vidéo : « −10 s », « +10 s » et un curseur pour aller à un moment précis; les flèches **←** / **→** font la même chose.
 - Si YouTube refuse de lire la leçon ailleurs que chez lui (erreurs 101 ou 150), la vedette montre le clip de l'artiste, sinon une image et un bouton « Ouvrir la vidéo ».
 - Un reel Facebook joue avec le lecteur officiel de Facebook. Un lien qui n'est pas une vidéo (partition, tablature) s'ouvre dans un nouvel onglet.
