@@ -26,7 +26,7 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 - Sans segments, la leçon a **5 étoiles** à cocher selon sa progression. Dans la page de la leçon, « Ma progression » montre de grandes étoiles : cinq, ou une par segment.
 - Dans la page de la leçon : ajouter un segment (titre, moment — le bouton « Ici » prend le moment où la vidéo est rendue) ou l'effacer avec la corbeille (« Annuler » le remet).
 - **Créer tous les segments d'un coup** : sur YouTube, copier la liste des chapitres dans la description de la vidéo (« 0:00 Intro », « 1:25 Couplet »…), puis la coller dans la case « Titre du segment ».
-- Quelques leçons arrivent avec leurs chapitres déjà inscrits : constante `CHAPITRES` de `index.html` (`code de la leçon : [[début en secondes, titre], …]`). La page ne peut pas lire elle-même les chapitres de YouTube (le lecteur officiel ne les donne pas) : pour les autres leçons, on les colle comme ci-dessus.
+- 17 leçons (celles dont la description YouTube donne des chapitres) arrivent avec leurs chapitres déjà inscrits : constante `CHAPITRES` de `index.html` (`code de la leçon : [[début en secondes, titre], …]`). La page ne peut pas lire elle-même les chapitres de YouTube (le lecteur officiel ne les donne pas) : pour les autres leçons, on les colle comme ci-dessus.
 
 ## Changer la chanson de l'artiste
 

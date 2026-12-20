@@ -123,6 +123,7 @@ body.grand .screen{z-index:31;top:calc(var(--hh) + 12px);left:auto;right:var(--g
 .grand #se:not([hidden]){display:block;font-size:13px;color:var(--err)}
 body.grand #snd{font-size:14px;gap:8px;padding:0 14px;height:36px;inset:auto auto 12px 12px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden}
 body.grand #fopen{height:36px;padding:0 14px;font-size:14px;inset:8px 8px auto auto}
+@media(min-width:1201px){.grand #bright{width:max(var(--vw),690px)}.grand{--pw:clamp(340px,calc(100vw - 2*var(--g) - var(--gap) - 690px),480px)}}
 @media(max-width:1200px){.grand{--vw:min(calc(100vw - 2*var(--g) - var(--pw) - var(--gap)),calc((100dvh - var(--hh) - 302px)*16/9))}}
 @media(max-width:900px){.grand{--vw:min(calc(100vw - 2*var(--g)),calc((100dvh - var(--hh) - 150px)*16/9))}
  .grand #band{padding-top:calc(var(--hh) + var(--vh) + 28px);background:linear-gradient(to top,#0B0F19 0%,#0B0F19 45%,rgba(11,15,25,0) 75%),radial-gradient(ellipse 80% 50% at 50% 30%,#B05A22 0%,#4A1C22 48%,#0B0F19 100%)}
@@ -492,8 +493,11 @@ const I=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"
 const ON='M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',OFF='M4 9v6h4l5 4V5L8 9zM22 9l-6 6M16 9l6 6';
 const inClaude=!!window.claude?.use,LSK='mes-tutos-de-guitare';
 let over={},col=null,editing=null,tT,tab='',feat=null;
-if(!inClaude){try{over=JSON.parse(localStorage.getItem(LSK)||'{}')||{}}catch{over={}}}
-const tidy=s=>{try{const u=new URL(s);return /(^|\.)facebook\.com$/.test(u.host)&&/^\/(reel|share)\//.test(u.pathname)?u.origin+u.pathname:s}catch{return s}};
+// Lecture prudente de ce qui est gardé sur l’appareil : toujours un objet, sinon rien.
+const readLS=()=>{try{const o=JSON.parse(localStorage.getItem(LSK)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return{}}};
+let lsOk=true;
+if(!inClaude)over=readLS();
+const tidy=s=>{try{const u=new URL(s);if(!/(^|\.)facebook\.com$/.test(u.host))return s;const r=u.pathname.match(/^\/reel\/(\d+)/);return r?'https://www.facebook.com/reel/'+r[1]:/^\/share\//.test(u.pathname)?u.origin+u.pathname.replace(/\/+$/,''):s}catch{return s}};
 const src=s=>{try{const h=new URL(s).host.replace(/^(www|m)\./,'');return /youtu/.test(h)?'YouTube':/facebook|fb\./.test(h)?'Facebook':h}catch{return''}};
 // Code YouTube (11 caractères) tiré d’un code ou d’un lien; '' si rien de valable.
 const ytId=s=>{s=String(s||'').trim();if(/^[\w-]{11}$/.test(s))return s;try{const u=new URL(/^https?:/.test(s)?s:'https://'+s),h=u.host.replace(/^(www|m|music)\./,'');
@@ -501,7 +505,12 @@ const ytId=s=>{s=String(s||'').trim();if(/^[\w-]{11}$/.test(s))return s;try{cons
 // « 1:05 », « 65 » ou « 1:02:03 » en secondes; null si vide; NaN si illisible.
 const secs=s=>{s=String(s??'').trim();if(!s)return null;if(!/^(\d+|\d+:[0-5]?\d|\d+:[0-5]?\d:[0-5]?\d)$/.test(s))return NaN;return s.split(':').reduce((a,b)=>a*60+ +b,0)};
 const mmss=n=>n==null||n===''?'':Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
-const list=()=>{const m=new Map(BASE.map(v=>[v.k,v]));for(const k in over)m.set(k,{...m.get(k),...over[k],k});return[...m.values()].filter(v=>!v.hidden&&v.title&&/^https:\/\//.test(v.url)).map(v=>({...v,cat:v.cat||'À classer',url:tidy(v.url)}))};
+// Une valeur du mauvais type (donnée abîmée) est ignorée : la vidéo garde sa valeur de départ.
+const TXT=['title','url','who','cat','partie','youtube'],num=x=>x==null||x===''||!Number.isFinite(+x)?null:+x;
+const mend=(b,o,k)=>{const v={...b,...(o&&typeof o==='object'&&!Array.isArray(o)?o:{}),k};for(const f of TXT)if(typeof v[f]!=='string'||f==='title'&&!v[f].trim())v[f]=typeof b?.[f]==='string'?b[f]:'';
+ if('segs' in v)v.segs=Array.isArray(v.segs)?v.segs.filter(x=>x&&typeof x==='object'&&Number.isFinite(+x.t)).map(x=>({t:Math.max(0,+x.t),nom:typeof x.nom==='string'&&x.nom?x.nom:mmss(+x.t),ok:!!x.ok})):undefined;
+ v.debut=num(v.debut);v.fin=num(v.fin);v.seen=+v.seen||0;return v};
+const list=()=>{const m=new Map(BASE.map(v=>[v.k,v]));for(const k in over)m.set(k,mend(m.get(k),over[k],k));return[...m.values()].filter(v=>!v.hidden&&v.title&&/^https:\/\//.test(v.url)).map(v=>({...v,cat:v.cat||'À classer',url:tidy(v.url)}))};
 // Catégories triées : celles qui ont le plus d’extraits d’artistes originaux d’abord (à égalité, l’ordre d’origine).
 const cats=l=>{const C=[...new Set([...TOP,...ORDER,...l.map(v=>v.cat)])].filter(c=>l.some(v=>v.cat===c)),n=c=>l.filter(v=>v.cat===c&&ytId(v.youtube)).length;
  return C.map((c,i)=>[c,i]).sort((a,b)=>n(b[0])-n(a[0])||a[1]-b[1]).map(x=>x[0])};
@@ -517,7 +526,24 @@ ${d?'<span class="badge ok">Appris</span>':mixed&&/en cours/i.test(v.cat)?'<span
 /* ---------- Progression : segments à apprendre, étoiles et thermomètre ---------- */
 // Chapitres que YouTube montre dans la barre de progression de la leçon : [début (s), titre].
 // Ils servent de segments de départ; chacun peut ensuite en ajouter ou en effacer.
-const CHAPITRES={'x-jxyRXLxVM':[[0,'Guitar Cover'],[263,'Lesson Intro'],[334,'Intro & Verse: 1st Four Bars'],[568,'1st Four Bars Slow Demo'],[591,'Practice Tips'],[619,'Intro & Verse: 2nd Four Bars'],[818,'Practice Tips'],[858,'Intro & Verse Structure'],[891,'How to Play The Chorus'],[1029,'Song Structure 1'],[1052,'Guitar Riff'],[1258,'7:4 Chord Section'],[1440,'Tips for 7:4 Strumming'],[1486,'4:4 Chord Section'],[1705,'Song Structure 2'],[1754,'Unconventional Goodbye!']]};
+const CHAPITRES={
+ '0C2GShozxFw':[[0,'Lesson preview'],[51,'Intro riff (studio version)'],[549,'Verse riff (studio version)'],[750,'Chorus riff (studio version)'],[981,'Outro riff (studio version)'],[999,'Song structure'],[1006,'Intro/verse riff (easy fingerpicking)'],[1198,'Chorus riff (easy fingerpicking)'],[1376,'Intro/verse chords (strummed version)'],[1500,'Chorus chords (strummed version)'],[1683,'Song playthrough (studio version)'],[1900,'Song playthrough (easy fingerpicking)'],[1973,'Song playthrough (strummed version)']],
+ '2Ld-hv1FawA':[[0,'Playthrough'],[73,'Introduction'],[140,'Intro section playthrough'],[180,'Extra tips'],[207,'Picking Pattern - Capo 5th Fret'],[1380,'Verse Chords'],[1575,'Bridge Chords'],[1785,'Conclusion']],
+ '4uvcEUhnNB4':[[0,'Demo du morceau'],[49,'Présentation'],[114,'Partie A'],[428,'Résumé Partie A'],[492,'Partie B'],[766,'Résumé Partie B'],[818,'Partie C'],[985,'Résumé Partie C'],[1090,'Partie D'],[1134,'Epilogue']],
+ '5UaK0q9XHcI':[[0,'Intro'],[78,'Tuning'],[142,'Song Structure'],[166,'Verse and Chorus Pattern'],[350,'Tabs'],[601,'Chorus - playthrough'],[635,'Bridge'],[920,'Singing exercise'],[953,'Thank you for watching']],
+ 'EKG_xRtnDQw':[[0,'Lesson preview'],[64,'Intro/verse riff'],[351,'Verse var. riff'],[436,'Chorus chords'],[767,'Song playthrough']],
+ 'HE1q-U9NMjo':[[0,'Playthrough'],[27,'Song Intro'],[65,'Verse'],[89,'Chorus'],[115,'Order Of Play']],
+ 'IvBFt3ZHy30':[[0,'Song preview'],[78,'Intro riff'],[139,'Verse 1 chords'],[366,'Verse/break chords'],[539,'Outro chords'],[548,'Song playthrough']],
+ 'KiR6CdYx0_8':[[0,'Lesson preview'],[69,'Intro chords'],[146,'Verse chords'],[252,'Chorus chords'],[286,'Post chorus chords'],[330,'Outro chords'],[353,'Intro riff'],[598,'Verse riff'],[865,'Chorus riff'],[1008,'Post chorus riff'],[1078,'Outro riff'],[1152,'Song playthrough (studio version)'],[1432,'Song playthrough (strummed version)']],
+ 'MR85mz_-_y0':[[0,'Lesson preview'],[84,'Intro riff'],[595,'Verse riff'],[690,'Chorus riff'],[1125,'Break 1 riff'],[1210,'Break 2 riff'],[1225,'Bridge pt.1 riff'],[1404,'Bridge pt.2 riff'],[1534,'Outro riff'],[1671,'Song demonstration playthrough']],
+ 'Mjkuk9tNBGc':[[0,'intro'],[3,'chords (intro/verse)'],[62,'picking pattern'],[264,'prechorus'],[312,'chorus'],[344,'closing notes']],
+ 'ZXa1yZGaF38':[[0,'Song preview'],[50,'Intro'],[229,'Break'],[279,'Verse'],[428,'Chorus'],[475,'Song playthrough demonstration']],
+ 'hgrEDY8o82U':[[0,'Cover'],[55,'Welcome'],[120,'Intro & Verse'],[208,'Chorus'],[241,'Bridge'],[317,'Rhythm & Dynamics'],[488,'Picking out the Bass'],[585,'Alternating the Bass'],[724,'Extra Tips']],
+ 'm99Vfx0w8Jc':[[0,'Guitar Cover by Justin Sander'],[150,'Guitar Lesson Introduction'],[185,'Guitar Tuning'],[213,'Section 1'],[368,'Strumming Tips'],[414,'Section 2'],[528,'Section 3/Verses'],[643,'Verse Playthrough'],[696,'Section 4/Riff'],[870,'Section 5'],[958,'Detailed Playthrough']],
+ 'mjlF60RkJvY':[[0,'Demonstration'],[22,'Chords'],[132,'Chord Progression Verse'],[150,'Picking Pattern'],[390,'Pre-Chorus'],[423,'Chorus'],[457,'Verse 2'],[508,'Bridge']],
+ 'uXysc_HszQ4':[[0,'Lesson preview'],[63,'Intro'],[396,'Verse'],[580,'Verse variation 1'],[717,'Verse variation 2'],[830,'Chorus'],[1111,'Break 1'],[1123,'Break 2'],[1175,'Bridge'],[1349,'Solo rhythm'],[1455,'Break 3'],[1597,'Outro'],[1672,'Solo lead'],[1788,'Song structure'],[1823,'Song demonstration playthrough']],
+ 'x-jxyRXLxVM':[[0,'Guitar Cover'],[263,'Lesson Intro'],[334,'Intro & Verse: 1st Four Bars'],[568,'1st Four Bars Slow Demo'],[591,'Practice Tips'],[619,'Intro & Verse: 2nd Four Bars'],[818,'Practice Tips'],[858,'Intro & Verse Structure'],[891,'How to Play The Chorus'],[1029,'Song Structure 1'],[1052,'Guitar Riff'],[1258,'7:4 Chord Section'],[1440,'Tips for 7:4 Strumming'],[1486,'4:4 Chord Section'],[1705,'Song Structure 2'],[1754,'Unconventional Goodbye!']],
+ 'zJX98gcjSVY':[[0,'Cover'],[220,'Intro'],[643,'Play Intro'],[679,'Verse 1'],[1115,'Play Verse 1'],[1188,'Chorus'],[1870,'Play Chorus'],[2002,'Bridge'],[2491,'Play Bridge'],[2529,'Verse 2'],[3071,'Play Verse 2'],[3124,'Chorus 2'],[3887,'Play Chorus 2']]};
 const TRASH='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3';
 const segsOf=v=>Array.isArray(v.segs)?v.segs:(CHAPITRES[ytId(v.url)]||[]).map(([t,nom])=>({t,nom,ok:false}));
 // [fait, total] : les étoiles cochées des segments; sans segment, une note sur 5 étoiles.
@@ -536,7 +562,7 @@ function segUI(v){$('bth').innerHTML=$('hth').innerHTML=thermo(v);
 <span class="thermo" aria-hidden="true"><i style="width:${Math.round(n/m*100)}%"></i></span>
 <small>${s.length?'Une étoile par segment. Coche-la quand le segment est appris : le tuto est appris quand elles sont toutes cochées.':'Coche les étoiles selon ta progression, ou ajoute tes propres segments plus bas.'}</small>`;
  if(popSel){pg.querySelector(popSel)?.classList.add('pop');popSel=''}
- if(box.firstElementChild)box.firstElementChild.scrollLeft=pos[0];box.scrollTop=pos[1];if(key)host.querySelector(key)?.focus({preventScroll:true})}
+ if(box.firstElementChild)box.firstElementChild.scrollLeft=pos[0];box.scrollTop=pos[1];if(key)(host.querySelector(key)||(/data-(x|ok|j)/.test(key)&&isGrand()&&([...box.querySelectorAll('[data-x]')].pop()||box.querySelector('button')||$('bgo'))))?.focus?.({preventScroll:true})}
 
 /* ---------- Vedette : la leçon joue sans son; la chanson de l’artiste joue quand la bande s’agrandit ---------- */
 // Lecteurs officiels seulement (API IFrame de YouTube sur youtube-nocookie.com, lecteur de Facebook) : rien n’est copié.
@@ -547,7 +573,7 @@ let S=null,sready=false,sopts=null,sloaded=null;   // deuxième lecteur : la tra
 const bad=new Map(),NC='https://www.youtube-nocookie.com',eq=(a,b)=>!!a&&!!b&&a.videoId===b.videoId&&a.startSeconds===b.startSeconds&&a.endSeconds===b.endSeconds;
 const WHY={2:'Le code de cette vidéo YouTube n’est pas valable.',5:'Cette vidéo ne peut pas être lue dans ce navigateur.',100:'Cette vidéo YouTube n’existe plus ou est privée.',101:'Son propriétaire ne permet pas de la lire ailleurs que sur YouTube.',150:'Son propriétaire ne permet pas de la lire ailleurs que sur YouTube.',153:'YouTube refuse de la lire ici.'};
 const isReel=v=>/^https:\/\/(www\.|m\.)?facebook\.com\/reel\/\d+/.test(v.url);
-const lessonId=v=>{const i=ytId(v.url);return i&&!bad.has(i)?i:''},trackId=v=>{const i=ytId(v.youtube);return i&&!bad.has(i)?i:''};
+const lessonId=v=>{const i=ytId(v.url);return i&&!bad.has(i)?i:''},trackId=v=>{const i=ytId(v.youtube);return i&&!bad.has(i)&&api!==false?i:''};
 const inPage=v=>!!(lessonId(v)&&api!==false||isReel(v));
 const isGrand=()=>document.body.classList.contains('grand'),compact=()=>document.body.classList.contains('mini')&&!isGrand();
 const pv0=o=>{const p={autoplay:1,controls:1,fs:0,playsinline:1,rel:0,iv_load_policy:3,start:o.startSeconds|0};if(o.endSeconds)p.end=o.endSeconds|0;if(/^https?:$/.test(location.protocol))p.origin=location.origin;return p};
@@ -656,15 +682,17 @@ const fsReq=el=>{try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)
 function full(on){const f=fsEl()===$('scr');if(f&&on!==true)fsExit();else if(!f&&on!==false)fsReq($('scr'))}
 // Ouvrir la leçon : c’est la bande qui prend tout l’écran (pas la vidéo seule). Avec un moment (clic sur un segment),
 // la leçon y saute et son propre son joue; sinon c’est la trame de l’artiste. Faux si la leçon ne peut pas jouer ici.
-function watch(v,at){if(!inPage(v))return false;band0=false;feat=v.k;hero(v,true);const back=artV&&at!=null&&cur?.k===v.k;if(back)artV=false;play(v,back,at);setGrand(true);if(at!=null&&vis!=='track'){son='tuto';applyAudio()}return true}
+function watch(v,at){if(!inPage(v))return false;const closed=band0;band0=false;feat=v.k;hero(v,true);const back=artV&&at!=null&&cur?.k===v.k;if(back)artV=false;play(v,back||closed,at);setGrand(true);if(at!=null&&vis!=='track'){son='tuto';applyAudio()}return true}
 $('tap').onclick=()=>{compact()?setGrand(true):isGrand()?lesson():sound()};
 $('bgo').onclick=lesson;
 $('fx').onclick=()=>full(false);
 // En quittant le plein écran, le son s’arrête (sauf dans la bande agrandie, où il fait partie de la bande).
 // À la sortie d’un plein écran : si c’était celui de la bande, elle rapetisse; sinon le son s’arrête (sauf dans la bande agrandie).
-let fsWas=null;
+let fsWas=null,exiting=0;   // exiting : c’est nous qui avons demandé la sortie du plein écran (pas la personne)
+const leaveFs=()=>{exiting=Date.now();fsExit()};
 for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{const f=fsEl();
- if(!f){if(fsWas===root&&grand0)setGrand(false);else if(!isGrand()&&son!=='off'){son='off';applyAudio()}}
+ if(!f){if(Date.now()-exiting<1500){exiting=0;if(grand0)fsReq(root)}else if(fsWas===root&&grand0)setGrand(false);else if(!isGrand()&&son!=='off'){son='off';applyAudio()}}
+ else if(f===root&&!grand0)leaveFs();
  fsWas=f});
 // Bouton « Vidéo de l’artiste » / « Vidéo du tuto » : ce qui joue dans l’espace vidéo, avec son propre son.
 // La vidéo de l’artiste joue en entier, du début; au retour, le tuto reprend où il était.
@@ -678,17 +706,18 @@ let hT,mx=-1,my=-1,still=null;   // still : où était la souris quand la page d
 addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY},{capture:true,passive:true});
 // Bande du haut : la vedette suit quand on descend (ou en vue par catégorie).
 const hdr=document.querySelector('header'),root=document.documentElement;
-let band0=false,grand0=false,wasGrand=false,lastCls='';
+let band0=false,grand0=false,wasGrand=false,lastCls='',openedAt=0;
+document.addEventListener('click',e=>{if(e.detail>1&&(Date.now()-openedAt<700&&e.target.closest?.('#band,#scr')||e.target.closest?.('[data-x]'))){e.stopPropagation();e.preventDefault()}},true);
 // Agrandir la bande : elle prend tout l’écran (le vrai plein écran du navigateur quand il est permis).
-const setGrand=g=>{grand0=g;if(g){band0=false;if(!fsEl())fsReq(root)}mini()};
+const setGrand=g=>{grand0=g;if(g){band0=false;if(cur)feat=cur.k;if(!fsEl())fsReq(root)}mini()};
 function mini(){const g=document.body.classList.contains('grid-view'),would=!$('hero').hidden&&(g||$('hero').getBoundingClientRect().bottom<hdr.getBoundingClientRect().bottom+parseFloat(getComputedStyle(root).getPropertyValue('--bh'))+16);
  if($('hero').hidden)grand0=false;if(!would&&!grand0)band0=false;
  document.body.classList.toggle('mini',(would||grand0)&&!band0);document.body.classList.toggle('grand',grand0&&!band0);document.body.classList.toggle('noband',band0);document.body.classList.toggle('canband',would);
  // La bande s’agrandit : la trame de l’artiste part (sinon le son du tuto). Elle rapetisse : le son se coupe.
  const G=isGrand();if(G!==wasGrand){for(const e of [document.querySelector('#hero .copy'),$('head'),$('tabs'),$('rows'),$('none'),document.querySelector('footer'),$('breopen')])e.inert=G;
-  if(G){const t=[$('tap'),$('bgo'),$('bsmall')].find(e=>e.offsetParent);if(!$('band').contains(document.activeElement))t?.focus({preventScroll:true})}
+  if(G){openedAt=Date.now();const t=[$('tap'),$('bgo'),$('bsmall')].find(e=>e.offsetParent),a=document.activeElement;if(!a||!$('band').contains(a)||!a.offsetParent)t?.focus({preventScroll:true})}
   else{still=[mx,my];try{if(vis==='fb'){if(F&&fbPaused){F.play();fbPaused=false}}else if(liveYt()&&P.getPlayerState()===2)P.playVideo()}catch{}const a=document.activeElement;if(!a||a===document.body||a.closest('#band,#scr,header'))(cur&&document.querySelector('#rows .tile'+sel('k',cur.k)))?.focus({preventScroll:true})}
-  wasGrand=G;son=G?(son==='tuto'?'tuto':'artiste'):'off';if(!G&&artV&&cur){artV=false;play(cur,true)}applyAudio();if(!G&&fsEl()===root)fsExit()}
+  wasGrand=G;son=G?(son==='tuto'?'tuto':'artiste'):'off';if(!G&&artV&&cur){artV=false;play(cur,true)}applyAudio();if(!G&&fsEl()===root)leaveFs()}
  const cls=document.body.className;if(cls!==lastCls){lastCls=cls;pill()}}
 // Rouvrir la bande : bouton « Vedette », ou continuer à défiler après l’avoir fermée.
 let closeY=0;
@@ -700,18 +729,19 @@ const setSegs=(v,s)=>save(v.k,{segs:s.map(({t,nom,ok})=>({t,nom,ok:!!ok})).sort(
 $('band').addEventListener('click',e=>{const b=e.target.closest('[data-ok],[data-j],[data-x],[data-n]');
  if(b){const v=bandV();if(!v)return;const d=b.dataset,old=segsOf(v),s=old.map(x=>({...x}));
   if('ok' in d){s[d.ok].ok=!s[d.ok].ok;if(s[d.ok].ok)popSel=`[data-ok="${d.ok}"]`;setSegs(v,s)}
-  else if('x' in d){s.splice(d.x,1);setSegs(v,s);toast('Segment effacé.',()=>save(v.k,{segs:old}))}
+  else if('x' in d){const[gone]=s.splice(d.x,1);setSegs(v,s);toast('Segment effacé.',()=>{const n=list().find(x=>x.k===v.k);if(n)setSegs(n,[...segsOf(n),gone])})}
   else if('n' in d){const n=+d.n===(v.note|0)?+d.n-1:+d.n;if(n>(v.note|0))popSel=`[data-n="${n}"]`;save(v.k,{note:n})}
   else if(!watch(v,s[d.j].t))window.open(v.url,'_blank','noopener');
   return}
  if(e.target.closest('a,button,input,form,#bson')||grand0)return;setGrand(true)});
 // Coller la liste des chapitres copiée de YouTube (« 0:00 Intro », « Refrain - 1:25 »…) : tous les segments se créent d’un coup.
-const chapList=txt=>{const out=[];for(const l of String(txt||'').split(/\r?\n/)){let m=l.match(/^\s*[-•*(\[]?\s*((?:\d{1,2}:)?\d{1,2}:\d{2})\s*[-–—:\])]*\s*(.+)$/),t,nom;
-  if(m){t=m[1];nom=m[2]}else if(m=l.match(/^\s*(.+?)\s*[-–—:(\[]+\s*((?:\d{1,2}:)?\d{1,2}:\d{2})\s*[\])]?\s*$/)){t=m[2];nom=m[1]}else continue;
-  nom=nom.trim().slice(0,60);t=secs(t);if(nom.length>1&&t!=null&&!Number.isNaN(t))out.push({t,nom,ok:false})}return out};
+const chapList=txt=>{const out=[],H='((?:\\d{1,2}:)?\\d{1,2}:\\d{2})',P='(?:\\s*[-–—]\\s*'+H+')?',A=new RegExp('^[-•*(\\[]?\\s*'+H+P+'\\s*[-–—:\\])]*\\s*(.+)$'),B=new RegExp('^(.+?)[\\s\\-–—:(\\[]+'+H+P+'\\s*[\\])]?$');
+ for(let l of String(txt||'').split(/\r?\n/)){l=l.trim().slice(0,200);if(!l)continue;let m=l.match(A),t,nom;
+  if(m){t=m[1];nom=m[3]}else if(m=l.match(B)){t=m[2];nom=m[1]}else continue;
+  nom=nom.trim().slice(0,60);t=secs(t);if(nom&&t!=null&&!Number.isNaN(t))out.push({t,nom,ok:false})}return out};
 $('segf').addEventListener('paste',e=>{const v=bandV(),c=chapList(e.clipboardData?.getData('text'));if(!v||c.length<2)return;e.preventDefault();
  const old=segsOf(v),has=new Set(old.map(x=>x.t+'|'+x.nom)),add=c.filter(x=>!has.has(x.t+'|'+x.nom)&&has.add(x.t+'|'+x.nom));if(!add.length)return;
- setSegs(v,[...old,...add]);$('se').hidden=true;toast(add.length+(add.length>1?' segments ajoutés.':' segment ajouté.'),()=>save(v.k,{segs:old}))});
+ setSegs(v,[...old,...add]);$('se').hidden=true;toast(add.length+(add.length>1?' segments ajoutés.':' segment ajouté.'),()=>{const n=list().find(x=>x.k===v.k),g=new Set(add.map(x=>x.t+'|'+x.nom));if(n)setSegs(n,segsOf(n).filter(x=>!g.has(x.t+'|'+x.nom)))})});
 $('snow').onclick=()=>{const t=nowAt()??(artV?tutoAt:null);if(t!=null)$('stm').value=mmss(t);$('stm').focus()};
 $('segf').onsubmit=e=>{e.preventDefault();const v=bandV();if(!v)return;const nom=$('sn').value.trim(),t=secs($('stm').value),er=!nom?'Donne un titre au segment.':t==null||Number.isNaN(t)?'Écris le début en minutes et secondes, par exemple 1:05.':'';
  $('se').textContent=er;$('se').hidden=!er;if(er){(nom?$('stm'):$('sn')).focus();return}
@@ -723,7 +753,7 @@ const hoverTo=(k,ms)=>{clearTimeout(hT);hT=setTimeout(()=>{const v=list().find(x
 document.addEventListener('mouseover',e=>{if(still){if(e.clientX===still[0]&&e.clientY===still[1])return;still=null}const c=e.target.closest?.('#rows .card');if(c&&!c.contains(e.relatedTarget))hoverTo(c.querySelector('.tile').dataset.k,350)});
 document.addEventListener('mouseout',e=>{const c=e.target.closest?.('#rows .card');if(c&&!c.contains(e.relatedTarget))clearTimeout(hT)});
 document.addEventListener('focusin',e=>{const t=e.target.closest?.('#rows .tile');if(t)hoverTo(t.dataset.k,200)});
-addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.altKey||e.metaKey||e.repeat&&!/^Arrow/.test(e.key))return;const a=document.activeElement;if(a&&(a.tagName==='INPUT'&&a.type!=='range'||a.isContentEditable)||band0)return;
+addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.altKey||e.metaKey||e.repeat&&!/^Arrow/.test(e.key))return;const a=document.activeElement;if(a&&(a.tagName==='INPUT'&&a.type!=='range'||a.isContentEditable)||band0||$('hero').hidden)return;
  const k=e.key.length===1?e.key.toLowerCase():e.key,G=isGrand(),on=!a||a===document.body||a===$('tap')||a===$('brange');
  if(k==='m')sound();else if(k==='Escape'&&G&&fsEl()!==$('scr'))setGrand(false);else if(k==='f')full();else if(k===' '&&on)pause();else if((on||G)&&(k==='ArrowLeft'||k==='ArrowRight')&&(G||a===$('tap'))){seek(k==='ArrowLeft'?-10:10);tick()}else return;
  e.preventDefault();e.stopImmediatePropagation()},true);
@@ -758,8 +788,9 @@ function draw(){
  $('rows').innerHTML=R.map(([c,v,go,mixed])=>`<section>${grid?'':`<div class="rh"><h2>${esc(c)}</h2><small>${nb(v.length)}</small>${go?`<button class="bt" tabindex="-1" data-go="${esc(c)}">Tout voir</button>`:''}<button class="b3 ar" tabindex="-1" data-s="-1" aria-label="Reculer dans ${esc(c)}">${I('M15 5l-7 7 7 7')}</button><button class="b3 ar" tabindex="-1" data-s="1" aria-label="Avancer dans ${esc(c)}">${I('M9 5l7 7-7 7')}</button></div>`}<ul class="row${grid?' grid':''}" data-c="${esc(c)}"${grid?` aria-label="${esc(c)}"`:''}>${v.map(x=>tile(x,mixed)).join('')}</ul></section>`).join('');
  document.querySelectorAll('.row').forEach(r=>r.scrollLeft=pos[r.dataset.c]||0);
  if(anc&&!grid){const r=document.querySelector('#rows ul'+sel('c',anc[0]));if(r){const d=r.getBoundingClientRect().top-anc[1];if(Math.abs(d)>1){scrollBy(0,d);if(band0)closeY+=d}}}
- const f=feat&&all.find(v=>v.k===feat),h=f||R[0]?.[1][0];$('hero').hidden=!h;mini();
- if(h){hero(h,!!f);play(h);if(wasHidden&&liveYt()){P.playVideo();wasHidden=false}}else if(liveYt()){P.pauseVideo();wasHidden=true}
+ const f=feat&&all.find(v=>v.k===feat),h=f||(stay&&all.find(v=>v.k===stay))||R[0]?.[1][0];$('hero').hidden=!h;mini();
+ if(h){hero(h,!!f);play(h);if(wasHidden){wasHidden=false;try{if(vis==='fb'){if(F&&fbPaused){F.play();fbPaused=false}}else if(liveYt())P.playVideo()}catch{}}}
+ else{try{if(vis==='fb'&&F){F.mute();F.pause();fbPaused=true;wasHidden=true}else if(liveYt()){P.pauseVideo();wasHidden=true}}catch{}if(son!=='off'){son='off';applyAudio()}}
  for(const s of back){const e=document.querySelector(s);if(e){e.focus({preventScroll:true});break}}
  $('none').hidden=!!R.length;
  if(!R.length){$('nt').textContent=q?`Aucune vidéo ne correspond à « ${raw} ».`:'Ta vidéothèque est vide';$('np').textContent=q?'':'Colle le lien d’une leçon YouTube ou Facebook pour commencer.';$('np').hidden=!!q;$('nb').textContent=q?'Effacer la recherche':'Ajouter une vidéo';$('nb').className=q?'b2':'b1'}
@@ -767,21 +798,24 @@ function draw(){
 }
 const say=t=>{$('msg').lastElementChild.textContent=t;$('msg').hidden=!t};
 const chain={};
-function save(k,ch){over[k]={...over[k],...ch};draw();const d={...over[k]};
- if(!inClaude){try{localStorage.setItem(LSK,JSON.stringify(over));say('')}catch{say('Ce navigateur ne permet pas d’enregistrer : ce changement disparaîtra à la fermeture de la page.')}return}
+let stay=null;   // pendant le dessin qui suit un enregistrement : la vidéo affichée reste la même
+function save(k,ch){if(!inClaude&&lsOk)over=readLS();const o=over[k];over[k]={...(o&&typeof o==='object'?o:{}),...ch};const d={...over[k]};
+ if(!inClaude){try{localStorage.setItem(LSK,JSON.stringify(over));lsOk=true;say('')}catch{lsOk=false;say('Ce navigateur ne permet pas d’enregistrer : ce changement disparaîtra à la fermeture de la page.')}}
+ stay=cur?.k===k?k:null;try{draw()}finally{stay=null}
+ if(!inClaude)return;
  if(!col){say('La sauvegarde n’est pas disponible pour l’instant : ce changement disparaîtra à la fermeture de la page.');return}
  chain[k]=(chain[k]||Promise.resolve()).then(()=>col.doc(k).set(d)).then(()=>say('')).catch(()=>say('Ce changement n’a pas pu être enregistré. Réessaie dans un instant.'))}
 function toast(t,undo){$('toast').hidden=false;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.onclick=()=>{undo();$('toast').hidden=true};clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,8000)}
 const ERR={fu:'eu',ft:'et',fy:'ex',fd:'ex',ff:'ex'};
 const fail=(f,t)=>{const e=$(ERR[f]);e.lastElementChild.textContent=t;e.hidden=!t;$(f).setAttribute('aria-invalid',!!t);if(t)$(f).focus()};
 const FIELDS=['fu','ft','fw','fc','fy','fd','ff','fp'];
-function open(v){editing=v?.k||null;$('dt').textContent=v?'Modifier la vidéo':'Ajouter une vidéo';$('fu').value=v?.url||'';$('ft').value=v?.title||'';$('fw').value=v?.who||'';$('fc').value=v?.cat||tab||'';
+function openForm(v){editing=v?.k||null;$('dt').textContent=v?'Modifier la vidéo':'Ajouter une vidéo';$('fu').value=v?.url||'';$('ft').value=v?.title||'';$('fw').value=v?.who||'';$('fc').value=v?.cat||tab||'';
  $('fy').value=v?.youtube||'';$('fd').value=mmss(v?.debut);$('ff').value=mmss(v?.fin);$('fp').value=v?.partie||'';
  $('del').hidden=!v;['fu','ft','fy','fd','ff'].forEach(f=>fail(f,''));$('dlg').showModal()}
 function clean(s){s=(s.match(/https?:\/\/\S+/)||[s.trim()])[0];try{const u=new URL(/^https?:/.test(s)?s:'https://'+s);if(!u.host.includes('.'))return'';u.protocol='https:';
  const id=ytId(u.href);return id?'https://www.youtube.com/watch?v='+encodeURIComponent(id):tidy(u.href)}catch{return''}}
-$('dlg').addEventListener('close',()=>{still=[mx,my]});
-$('add').onclick=()=>open();$('no').onclick=()=>$('dlg').close();$('q').oninput=()=>{draw();scrollTo(0,0);closeY=0};
+$('dlg').addEventListener('close',()=>{still=[mx,my];if(editing)setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)document.querySelector('#rows '+sel('e',editing))?.focus({preventScroll:true})})});
+$('add').onclick=()=>openForm();$('no').onclick=()=>$('dlg').close();$('q').oninput=()=>{draw();scrollTo(0,0);closeY=0};
 $('form').onsubmit=e=>{e.preventDefault();const url=clean($('fu').value),title=$('ft').value.trim(),yr=$('fy').value.trim(),y=ytId(yr),d=secs($('fd').value),f=secs($('ff').value);
  ['fu','ft','fy','fd','ff'].forEach(x=>fail(x,''));
  if(yr&&!y)fail('fy','Colle un lien YouTube ou un code de 11 caractères.');
@@ -798,14 +832,15 @@ $('del').onclick=()=>{const k=editing;save(k,{hidden:true});$('dlg').close();toa
 const chip=()=>document.querySelector('#tabs [aria-pressed=true]')||document.querySelector('#tabs button');
 const go=t=>{tab=t;$('q').value='';draw();scrollTo(0,0);closeY=0;chip()?.focus({preventScroll:true})};
 $('home').onclick=()=>{if(grand0)setGrand(false);feat=null;go('')};
-$('nb').onclick=()=>{if($('q').value.trim()){$('q').value='';draw();$('q').focus()}else open()};
+$('nb').onclick=()=>{if($('q').value.trim()){$('q').value='';draw();$('q').focus()}else openForm()};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-go],[data-s],[data-f],[data-e],[data-k]');if(!b)return;const d=b.dataset;
  if('t' in d)return go(d.t);if(d.go)return go(d.go);
  if(d.s){const r=b.closest('section').querySelector('.row');return r.scrollBy({left:d.s*r.clientWidth*.8,behavior:calm.matches?'auto':'smooth'})}
  const v=list().find(x=>x.k===(d.f||d.e||d.k));if(!v)return;
- if(d.f)save(v.k,{fav:!v.fav});else if(d.e)open(v);else{if(!(e.ctrlKey||e.metaKey||e.shiftKey)&&watch(v))e.preventDefault();setTimeout(()=>save(v.k,{seen:Date.now()}),300)}});
-const hv=()=>!$('hero').hidden,first=()=>document.querySelector('#rows .tile');
+ if(d.f)save(v.k,{fav:!v.fav});else if(d.e)openForm(v);else{if(!(e.ctrlKey||e.metaKey||e.shiftKey)&&watch(v))e.preventDefault();setTimeout(()=>save(v.k,{seen:Date.now()}),300)}});
+if(!inClaude)addEventListener('storage',e=>{if(e.key===LSK||e.key===null){over=readLS();draw()}});
+const hv=()=>!$('hero').hidden&&!document.body.classList.contains('grid-view'),first=()=>document.querySelector('#rows .tile');
 addEventListener('keydown',e=>{if($('dlg').open||isGrand()||!/^Arrow/.test(e.key)||e.ctrlKey||e.altKey||e.metaKey)return;const a=document.activeElement,K=e.key.slice(5);let t;
  if(a===$('q')){if(K!=='Down')return;t=hv()?$('hplay'):chip()}
  else if(a===$('hplay')||a===$('hfav'))t=K==='Up'?$('q'):K==='Down'?chip():K==='Right'?$('hfav'):$('hplay');
@@ -817,7 +852,7 @@ addEventListener('keydown',e=>{if($('dlg').open||isGrand()||!/^Arrow/.test(e.key
  else if(a&&a!==document.body&&a.tagName!=='A')return;else t=hv()?$('hplay'):first();
  e.preventDefault();if(t){t.focus({preventScroll:true});if(t===$('q')||t.id==='hplay'||t.id==='hfav')scrollTo(0,0);else t.scrollIntoView({block:t.classList.contains('tile')?'center':'nearest',inline:'nearest'})}});
 addEventListener('claude:export',e=>e.detail.setRows('#rows',list().map(v=>({Catégorie:v.cat,Titre:v.title,Prof:v.who,Lien:v.url,Favori:v.fav?'oui':'',Progression:prog(v).join(' sur '),'Chanson de l’artiste':ytId(v.youtube)?`https://www.youtube.com/watch?v=${ytId(v.youtube)} (${mmss(v.debut)} à ${mmss(v.fin)}${v.partie?', '+v.partie:''})`:''}))));
-const boot=d=>{if(d?.tab)tab=d.tab;if(d?.q)$('q').value=d.q;draw();if(d?.form){open(list().find(v=>v.k===d.form.k));FIELDS.forEach((i,n)=>$(i).value=d.form.v[n]??'')}};
+const boot=d=>{if(d?.tab)tab=d.tab;if(d?.q)$('q').value=d.q;draw();if(d?.form){openForm(list().find(v=>v.k===d.form.k));FIELDS.forEach((i,n)=>$(i).value=d.form.v[n]??'')}};
 draw();const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,q:$('q').value,form:$('dlg').open?{k:editing,v:FIELDS.map(i=>$(i).value)}:null}));
 if(hot?.ready)hot.ready(boot);else if(hot?.data)boot(hot.data);
