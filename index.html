@@ -167,7 +167,8 @@ body.grand #fopen{height:36px;padding:0 14px;font-size:14px;inset:8px 8px auto a
 #snd{inset:auto auto 12px 12px;width:auto;height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;border-radius:9999px;background:rgba(11,15,25,.8);border:1px solid var(--line);font-size:14px;font-weight:600;pointer-events:none}
 #snd svg{width:18px;height:18px}
 #fcx{position:absolute;inset:0;overflow:hidden;background:#000}#fcx>iframe{display:block;width:100%;height:100%;border:0}#fcx>.fb-video{position:absolute;left:50%;top:50%;width:270px;transform:translate(-50%,-50%) scale(var(--fs,.2))}
-#fopen{inset:8px 8px auto auto;width:auto;height:36px;padding:0 14px;font-size:14px;border-radius:9999px}
+#fopen{inset:8px 8px auto auto;width:auto;height:36px;padding:0 14px;font-size:14px;border-radius:9999px}body:not(.grand) #fopen.yt{display:none}
+body.grand #fopen{background:rgba(11,15,25,.88);color:#fff;border:1px solid rgba(255,255,255,.55);font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.45)}body.grand #fopen:hover{background:#fff;color:#0B0F19}
 #fx{display:none;inset:10px auto auto 50%;transform:translateX(-50%);width:auto;height:36px;padding:0 14px;font-size:14px;border-radius:9999px;background:rgba(11,15,25,.8)}
 .screen:fullscreen #fx{display:inline-flex}.screen:fullscreen #tap,.screen:fullscreen #snd{display:none}
 #out{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:linear-gradient(to top,rgba(11,15,25,.85),rgba(11,15,25,.35))}
@@ -585,7 +586,7 @@ function loadApi(){if(api!==null)return;if(window.YT?.Player){api=true;return}
  api=undefined;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
  const no=()=>{if(api===undefined){api=false;if(cur)play(cur,true)}};s.onerror=no;setTimeout(no,9000);
  window.onYouTubeIframeAPIReady=()=>{api=true;if(cur)play(cur,true)};document.head.appendChild(s)}
-function mode(m,why){const p=m==='play',f=m==='fb',c=p||f&&!!F;$('ytw').hidden=!p;$('fcw').hidden=!f;$('fopen').hidden=!f;$('tap').hidden=!c;$('snd').hidden=!c;
+function mode(m,why){const p=m==='play',f=m==='fb',c=p||f&&!!F;$('ytw').hidden=!p;$('fcw').hidden=!f;$('fopen').hidden=!f&&!p;$('fopen').classList.toggle('yt',p);$('tap').hidden=!c;$('snd').hidden=!c;
  if(!f&&(fbUrl||$('fcx').firstChild)){fbUrl='';F=null;clearTimeout(fbT);$('fcx').innerHTML=''}
  $('out').hidden=m!=='out';$('why').textContent=why||'';$('why').hidden=!why}
 const PLAY='M8 5.5v13l10.5-6.5z',PAUSE='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z';
@@ -593,8 +594,9 @@ function pill(){const G=isGrand(),on=mainSon()&&playing(),what=vis==='track'?'la
  $('snd').innerHTML=G?I(on?ON:PLAY)+(direct?(vis==='fb'&&!fbAct?'Touche la vidéo pour lancer le tuto avec le son':'Ça ne part pas? Touche la vidéo.'):on?`Son ${vis==='track'?'de la chanson':'du tuto'} · clic : pause`:`Clic : lire ${what} avec son`):I(son==='off'?OFF:ON)+(son==='off'?'Son coupé · clic ou M':son==='tuto'?'Son du tuto · M pour couper':'Son de l’artiste · M pour couper');
  $('tap').setAttribute('aria-label',compact()?'Agrandir la vedette':G?(on?'Mettre en pause':`Lire ${what} avec son`):son==='off'?'Remettre le son':'Couper le son');
  $('bgo').firstElementChild.firstElementChild.setAttribute('d',on?PAUSE:PLAY);$('bgo').lastElementChild.textContent=on?'Pause':G?`Lire ${what}`:'Lire';$('bgo').setAttribute('aria-label',on?'Mettre en pause':`Lire ${what} avec son`);$('bgo').hidden=!['yt','fb','track'].includes(vis)||vis==='fb'&&!F;
+ if(cur){$('fopen').href=cur.url;$('fopen').textContent=G?'Ouvrir le tuto sur '+src(cur.url)+' ↗':'Ouvrir la vidéo'}
  const t=cur&&trackId(cur);$('sw').hidden=!t||vis==='track';$('bsrc').hidden=!canSwap();$('bsrc').lastElementChild.textContent=artV?'Vidéo du tuto':'Vidéo de l’artiste';$('bsrc').setAttribute('aria-label',artV?'Revenir à la vidéo du tuto dans l’espace vidéo':'Voir la vidéo de l’artiste dans l’espace vidéo');
- $('sl').textContent=!cur?'':artV&&vis==='track'?'Sa vidéo joue à l’écran, avec le son.':t?[cur.partie&&cur.partie[0].toUpperCase()+cur.partie.slice(1),cur.debut!=null&&cur.fin!=null&&`${mmss(cur.debut)} à ${mmss(cur.fin)}`].filter(Boolean).join(' · ')||'La chanson de l’artiste, en boucle.':'Pas de trame de l’artiste pour ce tuto : c’est le son du tuto qui joue.'}
+ $('sl').textContent=!cur?'':vis==='out'?'Cette leçon ne joue pas dans la page : touche « Ouvrir la vidéo ».':artV&&vis==='track'?'Sa vidéo joue à l’écran, avec le son.':t?[cur.partie&&cur.partie[0].toUpperCase()+cur.partie.slice(1),cur.debut!=null&&cur.fin!=null&&`${mmss(cur.debut)} à ${mmss(cur.fin)}`].filter(Boolean).join(' · ')||'La chanson de l’artiste, en boucle.':'Pas de trame de l’artiste pour ce tuto : c’est le son du tuto qui joue.'}
 function out(v,why){vis='out';try{P?.stopVideo?.()}catch{}$('open').href=v.url;mode('out',why)}
 // Le son suit l’état voulu : la trame de l’artiste (deuxième lecteur), le tuto, ou rien.
 function applyAudio(){const v=cur;if(!v)return;if(direct&&!mainSon())setDirect(false);
@@ -634,23 +636,29 @@ function play(v,force,at){if(!v)return;const same=!!cur&&cur.k===v.k&&cur.url===
  else if(ready){if(same&&at!=null&&was?.videoId===opts.videoId){P.seekTo(at,true);P.playVideo()}else P.loadVideoById(opts);wantAt=null;applyAudio()}}
 // Leçon Facebook : le lecteur officiel de Facebook (SDK) joue le reel, et se laisse couper, remettre et avancer.
 // Si le SDK ne se charge pas, le même lecteur est mis dans un cadre simple (ses propres boutons servent alors).
-let fbApi=null,F=null,fbUrl='',fbT=0,fbPaused=false,fbLive=false,fbAct=false,fbPoll=0,fbWish=false;   // fbWish : le son du tuto est demandé, mais le lecteur n’est pas encore arrivé
+let fbApi=null,F=null,fbUrl='',fbT=0,fbPaused=false,fbLive=false,fbAct=false,fbPoll=0,fbWish=false,fbTouch=0,fbCmd=0;   // fbWish : le son du tuto est demandé, mais le lecteur n’est pas encore arrivé
 // Facebook interdit à la page de lancer son lecteur avec le son (règle « autoplay » de son cadre) : la première fois,
 // il faut un toucher DANS la vidéo. On coupe donc la lecture, on laisse passer le clic vers le lecteur et on le dit.
 // fbAct : ce cadre a déjà reçu ce toucher; après, les boutons de la page le commandent normalement.
 function dlog(m){if(!window.__dl)return;const t=new Date();__dl.push(String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0')+' '+m);if(__dl.length>12)__dl.shift()}
-function fbAsk(at){if(!F)return;dlog('demande : toucher la vidéo');son='tuto';setDirect(true);applyAudio();try{if(at!=null)F.seek(at);F.pause()}catch{}fbPaused=true;fbLive=false;pill();
- const s=$('scr');s.classList.remove('ask');void s.offsetWidth;s.classList.add('ask');
- clearInterval(fbPoll);let p0=null;fbPoll=setInterval(()=>{if(!direct||vis!=='fb'||!F||fbAct)return clearInterval(fbPoll);let q=NaN;try{q=+F.getCurrentPosition()}catch{}if(fbLive||p0!=null&&q>p0+.2)fbOk();p0=q},700)}
-function fbOk(){dlog('toucher reçu : la page reprend');clearInterval(fbPoll);fbAct=true;fbPaused=false;fbLive=true;setDirect(false);applyAudio();setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME'&&$('tap').offsetParent)$('tap').focus({preventScroll:true})},400)}
+function fbAsk(at){if(!F)return;dlog('demande : toucher la vidéo');son='tuto';setDirect(true);applyAudio();fbCmd=Date.now();try{if(at!=null)F.seek(at);F.pause()}catch{}fbPaused=true;fbLive=false;pill();
+ const s=$('scr');s.classList.remove('ask');void s.offsetWidth;s.classList.add('ask');fbWatch()}
+// Tant que le clic passe à travers vers Facebook, la page ne reprend les commandes que lorsque la vidéo joue POUR VRAI
+// (sa position avance). Surtout pas dès que le bouton de la souris s’enfonce : le clic ne se rendrait pas jusqu’à Facebook.
+// Si le toucher a eu lieu et que rien ne part, la page relance elle-même le lecteur (elle en a alors le droit).
+function fbWatch(){clearInterval(fbPoll);fbTouch=0;let p0=null,n=0,adv=0;fbPoll=setInterval(()=>{if(!direct||vis!=='fb'||!F)return clearInterval(fbPoll);let q=NaN;try{q=+F.getCurrentPosition()}catch{}
+  adv=p0!=null&&q>p0+.1?adv+1:0;p0=q;if(!fbTouch)return void(adv>1&&fbOk());
+  const w=Date.now()-fbTouch;if(adv||fbLive&&w>900||w>6000)return fbOk();
+  if(++n===3||n===8){dlog('la page relance le lecteur');try{F.unmute();F.setVolume(1);F.play()}catch{}}},400)}
+function fbOk(){dlog('la vidéo joue : la page reprend');clearInterval(fbPoll);fbAct=true;fbPaused=false;fbLive=true;setDirect(false);applyAudio();guard();setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME'&&$('tap').offsetParent)$('tap').focus({preventScroll:true})},400)}
 // Un clic dans un cadre ne se voit pas de la page, mais la page perd alors le focus au profit du cadre.
 addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;if(vis!=='fb'||a?.tagName!=='IFRAME'||!$('fcx').contains(a))return;
  if(!F){if(son!=='off'){son='off';applyAudio()}return}   // lecteur simple (sans le SDK) : la personne lance le reel elle-même, la chanson se tait
- dlog('clic dans le cadre Facebook');if(direct&&!fbAct)fbOk();else fbAct=true}));
+ dlog('clic dans le cadre Facebook');if(!direct)fbAct=true;else if(!fbTouch){fbTouch=Date.now();fbLive=false;try{F.unmute();F.setVolume(1)}catch{}}}));
 const plain=v=>{$('fcx').innerHTML=`<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(v.url)}&show_text=false&autoplay=true&width=560" title="Vidéo Facebook de la leçon" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`};
 function loadFb(){if(fbApi!==null)return;fbApi=undefined;const no=()=>{if(fbApi===undefined){fbApi=false;if(cur&&vis==='fb')fb(cur)}};
  window.fbAsyncInit=()=>{try{FB.init({xfbml:false,version:'v21.0'});
-   FB.Event.subscribe('xfbml.ready',m=>{if(m.type!=='video'||m.id!=='fbv'||vis!=='fb')return;clearTimeout(fbT);F=m.instance;fbPaused=false;fbLive=false;fit();dlog('lecteur Facebook prêt');try{F.subscribe('startedPlaying',()=>{dlog('FB : joue');fbLive=true;if(direct&&!fbAct&&vis==='fb')fbOk()});F.subscribe('paused',()=>{dlog('FB : pause');fbLive=false});for(const n of ['finishedPlaying','startedBuffering','finishedBuffering','error'])F.subscribe(n,x=>dlog('FB : '+n+(x?' '+JSON.stringify(x).slice(0,60):'')))}catch{dlog('FB : abonnement impossible')}try{if(wantAt!=null)F.seek(wantAt);F.play()}catch{}wantAt=null;mode('fb');applyAudio();if(fbWish){fbWish=false;if(isGrand())fbAsk(null)}});
+   FB.Event.subscribe('xfbml.ready',m=>{if(m.type!=='video'||m.id!=='fbv'||vis!=='fb')return;clearTimeout(fbT);F=m.instance;fbPaused=false;fbLive=false;fit();dlog('lecteur Facebook prêt');try{F.subscribe('startedPlaying',()=>{dlog('FB : joue');fbLive=true;if(fbPaused&&!direct&&vis==='fb'){fbPaused=false;pill()}});F.subscribe('paused',()=>{dlog('FB : pause');fbLive=false;if(!fbPaused&&vis==='fb'&&Date.now()-fbCmd>1500){fbPaused=true;pill()}});for(const n of ['finishedPlaying','startedBuffering','finishedBuffering','error'])F.subscribe(n,x=>dlog('FB : '+n+(x?' '+JSON.stringify(x).slice(0,60):'')))}catch{dlog('FB : abonnement impossible')}try{if(wantAt!=null)F.seek(wantAt);F.play()}catch{}wantAt=null;mode('fb');applyAudio();if(fbWish){fbWish=false;if(isGrand())fbAsk(null)}});
    fbApi=true;if(cur&&vis==='fb')fb(cur)}catch{no()}};
  const s=document.createElement('script');s.src='https://connect.facebook.net/fr_CA/sdk.js';s.async=true;s.crossOrigin='anonymous';s.onerror=no;setTimeout(no,8000);document.head.appendChild(s)}
 function fb(v){vis='fb';try{P?.pauseVideo?.()}catch{}$('fopen').href=v.url;loadFb();
@@ -659,7 +667,7 @@ function fb(v){vis='fb';try{P?.pauseVideo?.()}catch{}$('fopen').href=v.url;loadF
   if(fbApi===true){fbUrl=v.url;$('fcx').innerHTML=`<div class="fb-video" id="fbv" data-href="${esc(v.url)}" data-width="270" data-autoplay="true" data-allowfullscreen="true" data-show-text="false"></div>`;
    try{FB.XFBML.parse($('fcx'));[300,1200,3000].forEach(t=>setTimeout(fit,t))}catch{plain(v)}fbT=setTimeout(()=>{if(!F&&fbUrl===v.url&&vis==='fb')plain(v)},9000)}
   else if(fbApi===false){fbUrl=v.url;plain(v)}}
- else if(F&&wantAt!=null){try{F.seek(wantAt);F.play();fbPaused=false}catch{}wantAt=null}
+ else if(F&&wantAt!=null){fbCmd=Date.now();try{F.seek(wantAt);F.play();fbPaused=false}catch{}wantAt=null}
  mode('fb');applyAudio()}
 // Le lecteur de Facebook a sa propre taille (un reel est en hauteur) : on le met à l’échelle de l’écran de la vedette.
 function fit(){const b=$('fcx'),d=b.querySelector('.fb-video'),f=d?.querySelector('iframe');if(f){fitRO.observe(f);d.style.setProperty('--fs',Math.min(b.clientWidth/(f.offsetWidth||270),b.clientHeight/(f.offsetHeight||480)))}}
@@ -672,7 +680,7 @@ const playing=()=>{try{return vis==='fb'?!!F&&!fbPaused:!!liveYt()&&[1,3].includ
 // S’il joue déjà avec son, le bouton le met en pause; un autre clic le reprend où il était.
 // Sécurité : si rien ne joue quelques secondes après « Lire » (le navigateur a refusé le son), le clic passe à travers
 // vers le vrai lecteur : un toucher directement dans la vidéo la démarre toujours.
-function setDirect(d){if(direct===d)return;direct=d;document.body.classList.toggle('direct',d);if(!d){clearInterval(fbPoll);if(vis==='fb'&&F&&!fbAct&&fbPaused)try{F.mute();F.play();fbPaused=false}catch{}}pill()}
+function setDirect(d){if(direct===d)return;direct=d;document.body.classList.toggle('direct',d);if(d&&vis==='fb'&&F)fbWatch();if(!d){clearInterval(fbPoll);if(vis==='fb'&&F&&!fbAct&&fbPaused)try{F.mute();F.play();fbPaused=false}catch{}}pill()}
 function guard(){clearTimeout(wd);const k=cur?.k;let n=0,p0=null;
  const chk=()=>{if(cur?.k!==k||!mainSon())return setDirect(false);let live=false,buf=false;
   try{if(vis==='fb'){const p=F?+F.getCurrentPosition():NaN;live=fbLive||p0!=null&&p>p0;p0=p}else{const s=liveYt()?P.getPlayerState():-1;live=s===1;buf=s===3}}catch{}
@@ -681,17 +689,17 @@ function guard(){clearTimeout(wd);const k=cur?.k;let n=0,p0=null;
 function lesson(){dlog('bouton Lire ('+vis+')');if(cur&&vis==='wait'){son='tuto';return pill()}if(!cur||!['yt','fb','track'].includes(vis))return;if(mainSon()&&playing()){clearTimeout(wd);setDirect(false);return pause()}
  if(vis==='fb'&&F&&!fbAct){const first=!mainSon();if(compact())setGrand(true);return fbAsk(first?0:null)}
  const first=!mainSon();son=vis==='track'?'artiste':'tuto';applyAudio();
- try{if(vis==='fb'){if(F){if(first)F.seek(0);F.play();fbPaused=false}}else if(liveYt()){if(first)P.seekTo(loop?.startSeconds||0,true);P.playVideo()}}catch{}
+ try{if(vis==='fb'){if(F){fbCmd=Date.now();fbLive=false;if(first)F.seek(0);F.play();fbPaused=false}}else if(liveYt()){if(first)P.seekTo(loop?.startSeconds||0,true);P.playVideo()}}catch{}
  guard();pill()}
 function sound(){if(!cur)return;const to=son==='off'?(vis==='track'||isGrand()&&trackId(cur)?'artiste':'tuto'):'off';if(to==='tuto'&&vis==='fb'&&F&&!fbAct)return fbAsk(null);son=to;applyAudio()}
-function pause(){let on=true;if(vis==='fb'){if(!F)return sound();if(direct&&!fbAct)return;try{fbPaused?F.play():F.pause()}catch{}on=fbPaused;fbPaused=!fbPaused}else if(liveYt()){on=P.getPlayerState()!==1;on?P.playVideo():P.pauseVideo()}else return;
+function pause(){let on=true;if(vis==='fb'){if(!F)return sound();if(direct&&!fbAct)return;fbCmd=Date.now();try{fbPaused?F.play():F.pause()}catch{}on=fbPaused;fbPaused=!fbPaused}else if(liveYt()){on=P.getPlayerState()!==1;on?P.playVideo():P.pauseVideo()}else return;
  if(S&&sready&&son==='artiste'&&vis!=='track')try{on?S.playVideo():S.pauseVideo()}catch{}
  pill()}
-function seek(d){try{if(vis==='fb'){if(F)F.seek(Math.max(0,F.getCurrentPosition()+d))}else if(liveYt())P.seekTo(Math.max(0,P.getCurrentTime()+d),true)}catch{}}
+function seek(d){try{if(vis==='fb'){fbCmd=Date.now();if(F)F.seek(Math.max(0,F.getCurrentPosition()+d))}else if(liveYt())P.seekTo(Math.max(0,P.getCurrentTime()+d),true)}catch{}}
 // Barre de lecture de la page de la leçon : « −10 s », « +10 s », et un curseur pour aller à un moment précis.
 const durOf=()=>{try{return vis==='fb'?(F?.getDuration?.()||0):liveYt()?(P.getDuration?.()||0):0}catch{return 0}};
 const posOf=()=>{try{return(vis==='fb'?(F?F.getCurrentPosition():0):liveYt()?P.getCurrentTime():0)||0}catch{return 0}};
-function seekTo(t){try{if(vis==='fb'){if(F)F.seek(Math.max(0,t))}else if(liveYt())P.seekTo(Math.max(0,t),true)}catch{}}
+function seekTo(t){try{if(vis==='fb'){fbCmd=Date.now();if(F)F.seek(Math.max(0,t))}else if(liveYt())P.seekTo(Math.max(0,t),true)}catch{}}
 let dragging=false;
 function tick(){if(!isGrand())return;const d=durOf(),t=posOf(),r=$('brange');$('bseek').hidden=!['yt','fb','track'].includes(vis)||vis==='fb'&&!F;
  r.disabled=!d;if(!dragging)r.value=d?Math.round(Math.min(1,t/d)*1000):0;const now=dragging&&d?r.value/1000*d:t;
@@ -706,12 +714,15 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||nul
 const fsReq=el=>{try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)?.catch?.(()=>{})}catch{}},fsExit=()=>{try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{})}catch{}};
 // Plein écran de la vidéo seule (touche F, tuile, segment).
 function full(on){const f=fsEl()===$('scr');if(f&&on!==true)fsExit();else if(!f&&on!==false)fsReq($('scr'))}
-// Ouvrir la leçon : c’est la bande qui prend tout l’écran (pas la vidéo seule). Avec un moment (clic sur un segment),
+// Ouvrir la leçon : c’est la bande qui prend tout l’écran (pas la vidéo seule). Toutes les tuiles y mènent, même celles dont
+// la vidéo ne peut pas jouer ici (l’écran montre alors l’image et le bouton « Ouvrir la vidéo »). Avec un moment (clic sur un segment),
 // la leçon y saute et son propre son joue; sinon c’est la trame de l’artiste. Faux si la leçon ne peut pas jouer ici.
-function watch(v,at){if(!inPage(v))return false;const closed=band0;band0=false;feat=v.k;hero(v,true);const back=artV&&at!=null&&cur?.k===v.k;if(back)artV=false;play(v,back||closed,at);setGrand(true);if(at!=null&&vis!=='track'){if(vis==='fb'&&!fbAct){if(F)fbAsk(at);else fbWish=true}else{son='tuto';applyAudio()}}return true}
+function watch(v,at){if(!inPage(v)&&at!=null)return false;const closed=band0;band0=false;feat=v.k;hero(v,true);const back=artV&&at!=null&&cur?.k===v.k;if(back)artV=false;play(v,back||closed,at);setGrand(true);if(at!=null&&vis!=='track'){if(vis==='fb'&&!fbAct){if(F)fbAsk(at);else fbWish=true}else{son='tuto';applyAudio()}}return true}
 $('tap').onclick=()=>{compact()?setGrand(true):isGrand()?lesson():sound()};
 $('bgo').onclick=lesson;
 $('fx').onclick=()=>full(false);
+// Aller voir le tuto sur son site (YouTube, Facebook…) : ce qui joue ici se met en pause, pour ne pas avoir deux sons.
+$('fopen').onclick=()=>{if(son!=='off'&&playing())pause()};
 // En quittant le plein écran, le son s’arrête (sauf dans la bande agrandie, où il fait partie de la bande).
 // À la sortie d’un plein écran : si c’était celui de la bande, elle rapetisse; sinon le son s’arrête (sauf dans la bande agrandie).
 let fsWas=null,exiting=0;   // exiting : c’est nous qui avons demandé la sortie du plein écran (pas la personne)
@@ -885,7 +896,7 @@ if(/[?&]diag\b/.test(location.search)){window.__dl=[];addEventListener('error',e
  const yn=x=>x?'oui':'non';
  setInterval(()=>{let fp='-',fm='-',ys='-',ss='-';try{if(F){fp=(+F.getCurrentPosition()).toFixed(1);fm=yn(F.isMuted())}}catch{}try{if(P&&ready)ys=P.getPlayerState()+(P.isMuted()?' muet':' son')}catch{}try{if(S&&sready)ss=S.getPlayerState()+(S.isMuted()?' muet':' son')}catch{}
   const fr=$('fcx').querySelector('iframe');
-  b.textContent='DIAGNOSTIC v3 — '+navigator.userAgent.replace(/Mozilla\/5\.0 |AppleWebKit\S+ |\(KHTML, like Gecko\) /g,'').slice(0,110)+'\n'+
+  b.textContent='DIAGNOSTIC v4 — '+navigator.userAgent.replace(/Mozilla\/5\.0 |AppleWebKit\S+ |\(KHTML, like Gecko\) /g,'').slice(0,110)+'\n'+
    'leçon : '+(cur?cur.k:'-')+' · écran='+vis+' · son='+son+' · page leçon='+yn(isGrand())+' · attente toucher='+yn(direct)+'\n'+
    'Facebook : module='+(fbApi===true?'chargé':fbApi===false?'BLOQUÉ':'en cours')+' · lecteur='+yn(F)+' · cadre='+(fr?fr.offsetWidth+'x'+fr.offsetHeight:'aucun')+' · touché='+yn(fbAct)+' · pause page='+yn(fbPaused)+' · position='+fp+' · muet='+fm+'\n'+
    'YouTube : module='+(api===true?'chargé':api===false?'BLOQUÉ':'en cours')+' · tuto='+ys+' · chanson='+ss+' · focus='+(document.activeElement?.id||document.activeElement?.tagName)+'\n'+__dl.join('\n')},500)}

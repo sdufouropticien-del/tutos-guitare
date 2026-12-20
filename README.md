@@ -16,6 +16,7 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 - **Barre de lecture** sous la vidéo : « −10 s », « +10 s » et un curseur pour aller à un moment précis; les flèches **←** / **→** font la même chose.
 - Si YouTube refuse de lire la leçon ailleurs que chez lui (erreurs 101 ou 150), la vedette montre le clip de l'artiste, sinon une image et un bouton « Ouvrir la vidéo ».
 - Un reel Facebook joue avec le lecteur officiel de Facebook. Facebook interdit à une page de lancer son lecteur avec le son : la première fois, « Lire le tuto » demande donc de **toucher la vidéo elle-même**; ensuite, les boutons de la page la commandent. Si une vidéo (YouTube ou Facebook) ne part pas, la page le voit et laisse toucher la vidéo. Un lien qui n'est pas une vidéo (partition, tablature) s'ouvre dans un nouvel onglet.
+- Chaque tuile ouvre la page de la leçon (la bande agrandie, en plein écran). Sur la vidéo, le bouton « Ouvrir le tuto sur YouTube ↗ » (ou Facebook) mène au tuto sur son site; la vidéo de la page se met alors en pause.
 - Les catégories sont triées : celles qui ont le plus de chansons d'artistes originaux d'abord.
 
 ## Segments, étoiles et thermomètre
