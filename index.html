@@ -161,6 +161,7 @@ body.grand #fopen{height:36px;padding:0 14px;font-size:14px;inset:8px 8px auto a
 #tap{background:transparent;border:0;padding:0;border-radius:12px}
 .direct #tap{pointer-events:none}#bt:focus{outline:none}
 .direct #snd,body.grand.direct #snd{background:#fff;color:#0B0F19;border-color:#fff;font-size:14px;gap:8px;padding:0 14px;height:36px;white-space:normal;line-height:1.15;inset:auto auto 12px 12px}
+body.grand.direct #snd{inset:50% auto auto 50%;transform:translate(-50%,-50%);height:auto;min-height:56px;padding:10px 22px;font-size:17px;gap:10px;max-width:calc(100% - 32px);text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.5)}body.grand.direct #snd svg{width:24px;height:24px;flex:none}
 .direct .screen{box-shadow:0 0 0 3px var(--gold)}.screen.ask{animation:ask .9s ease-out 2}@keyframes ask{50%{box-shadow:0 0 0 9px rgba(245,197,66,.45)}}
 @media(prefers-reduced-motion:reduce){.screen.ask{animation:none}}
 #tap:focus-visible{outline-offset:-4px}
@@ -587,7 +588,9 @@ function loadApi(){if(api!==null)return;if(window.YT?.Player){api=true;return}
  const no=()=>{if(api===undefined){api=false;if(cur)play(cur,true)}};s.onerror=no;setTimeout(no,9000);
  window.onYouTubeIframeAPIReady=()=>{api=true;if(cur)play(cur,true)};document.head.appendChild(s)}
 function mode(m,why){const p=m==='play',f=m==='fb',c=p||f&&!!F;$('ytw').hidden=!p;$('fcw').hidden=!f;$('fopen').hidden=!f&&!p;$('fopen').classList.toggle('yt',p);$('tap').hidden=!c;$('snd').hidden=!c;
- if(!f&&(fbUrl||$('fcx').firstChild)){fbUrl='';F=null;clearTimeout(fbT);$('fcx').innerHTML=''}
+ // Pendant la vidéo de l’artiste, le lecteur Facebook de la même leçon est gardé (caché, en pause) : au retour, il a encore
+ // le droit de jouer avec le son, sans nouveau clic dans la vidéo.
+ if(!f&&(fbUrl||$('fcx').firstChild)){if(artV&&cur&&isReel(cur)&&fbUrl===cur.url){if(F){fbCmd=Date.now();try{F.mute();F.pause()}catch{}fbPaused=true}}else{fbUrl='';F=null;clearTimeout(fbT);$('fcx').innerHTML=''}}
  $('out').hidden=m!=='out';$('why').textContent=why||'';$('why').hidden=!why}
 const PLAY='M8 5.5v13l10.5-6.5z',PAUSE='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z';
 function pill(){const G=isGrand(),on=mainSon()&&playing(),what=vis==='track'?'la chanson':'le tuto';
@@ -647,7 +650,7 @@ function fbAsk(at){if(!F)return;dlog('demande : toucher la vidéo');son='tuto';s
 // (sa position avance). Surtout pas dès que le bouton de la souris s’enfonce : le clic ne se rendrait pas jusqu’à Facebook.
 // Si le toucher a eu lieu et que rien ne part, la page relance elle-même le lecteur (elle en a alors le droit).
 function fbWatch(){clearInterval(fbPoll);fbTouch=0;let p0=null,n=0,adv=0;fbPoll=setInterval(()=>{if(!direct||vis!=='fb'||!F)return clearInterval(fbPoll);let q=NaN;try{q=+F.getCurrentPosition()}catch{}
-  adv=p0!=null&&q>p0+.1?adv+1:0;p0=q;if(!fbTouch)return void(adv>1&&fbOk());
+  adv=p0!=null&&q>p0+.1?adv+1:0;p0=q;if(!fbTouch){if(adv>1){let mu=false;try{mu=!!F.isMuted()}catch{}if(mu){dlog('lecture sans son : remise en pause');adv=0;fbCmd=Date.now();try{F.unmute();F.setVolume(1);F.pause()}catch{}}else fbOk()}return}
   const w=Date.now()-fbTouch;if(adv||fbLive&&w>900||w>6000)return fbOk();
   if(++n===3||n===8){dlog('la page relance le lecteur');try{F.unmute();F.setVolume(1);F.play()}catch{}}},400)}
 function fbOk(){dlog('la vidéo joue : la page reprend');clearInterval(fbPoll);fbAct=true;fbPaused=false;fbLive=true;setDirect(false);applyAudio();guard();setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME'&&$('tap').offsetParent)$('tap').focus({preventScroll:true})},400)}
@@ -658,7 +661,7 @@ addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;if(vi
 const plain=v=>{$('fcx').innerHTML=`<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(v.url)}&show_text=false&autoplay=true&width=560" title="Vidéo Facebook de la leçon" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`};
 function loadFb(){if(fbApi!==null)return;fbApi=undefined;const no=()=>{if(fbApi===undefined){fbApi=false;if(cur&&vis==='fb')fb(cur)}};
  window.fbAsyncInit=()=>{try{FB.init({xfbml:false,version:'v21.0'});
-   FB.Event.subscribe('xfbml.ready',m=>{if(m.type!=='video'||m.id!=='fbv'||vis!=='fb')return;clearTimeout(fbT);F=m.instance;fbPaused=false;fbLive=false;fit();dlog('lecteur Facebook prêt');try{F.subscribe('startedPlaying',()=>{dlog('FB : joue');fbLive=true;if(fbPaused&&!direct&&vis==='fb'){fbPaused=false;pill()}});F.subscribe('paused',()=>{dlog('FB : pause');fbLive=false;if(!fbPaused&&vis==='fb'&&Date.now()-fbCmd>1500){fbPaused=true;pill()}});for(const n of ['finishedPlaying','startedBuffering','finishedBuffering','error'])F.subscribe(n,x=>dlog('FB : '+n+(x?' '+JSON.stringify(x).slice(0,60):'')))}catch{dlog('FB : abonnement impossible')}try{if(wantAt!=null)F.seek(wantAt);F.play()}catch{}wantAt=null;mode('fb');applyAudio();if(fbWish){fbWish=false;if(isGrand())fbAsk(null)}});
+   FB.Event.subscribe('xfbml.ready',m=>{if(m.type!=='video'||m.id!=='fbv'||vis!=='fb'&&!fbUrl)return;clearTimeout(fbT);F=m.instance;fbPaused=false;fbLive=false;fit();dlog('lecteur Facebook prêt');try{F.subscribe('startedPlaying',()=>{dlog('FB : joue');fbLive=true;if(fbPaused&&!direct&&vis==='fb'){fbPaused=false;pill()}});F.subscribe('paused',()=>{dlog('FB : pause');fbLive=false;if(!fbPaused&&vis==='fb'&&Date.now()-fbCmd>1500){fbPaused=true;pill()}});for(const n of ['finishedPlaying','startedBuffering','finishedBuffering','error'])F.subscribe(n,x=>dlog('FB : '+n+(x?' '+JSON.stringify(x).slice(0,60):'')))}catch{dlog('FB : abonnement impossible')}if(vis!=='fb'){fbCmd=Date.now();try{F.mute();F.pause()}catch{}fbPaused=true;return}try{if(wantAt!=null)F.seek(wantAt);F.play()}catch{}wantAt=null;mode('fb');applyAudio();if(fbWish){fbWish=false;if(isGrand())fbAsk(null)}});
    fbApi=true;if(cur&&vis==='fb')fb(cur)}catch{no()}};
  const s=document.createElement('script');s.src='https://connect.facebook.net/fr_CA/sdk.js';s.async=true;s.crossOrigin='anonymous';s.onerror=no;setTimeout(no,8000);document.head.appendChild(s)}
 function fb(v){vis='fb';try{P?.pauseVideo?.()}catch{}$('fopen').href=v.url;loadFb();
@@ -667,7 +670,7 @@ function fb(v){vis='fb';try{P?.pauseVideo?.()}catch{}$('fopen').href=v.url;loadF
   if(fbApi===true){fbUrl=v.url;$('fcx').innerHTML=`<div class="fb-video" id="fbv" data-href="${esc(v.url)}" data-width="270" data-autoplay="true" data-allowfullscreen="true" data-show-text="false"></div>`;
    try{FB.XFBML.parse($('fcx'));[300,1200,3000].forEach(t=>setTimeout(fit,t))}catch{plain(v)}fbT=setTimeout(()=>{if(!F&&fbUrl===v.url&&vis==='fb')plain(v)},9000)}
   else if(fbApi===false){fbUrl=v.url;plain(v)}}
- else if(F&&wantAt!=null){fbCmd=Date.now();try{F.seek(wantAt);F.play();fbPaused=false}catch{}wantAt=null}
+ else if(F){fbCmd=Date.now();fbLive=false;try{if(wantAt!=null)F.seek(wantAt);F.play();fbPaused=false}catch{}wantAt=null}
  mode('fb');applyAudio()}
 // Le lecteur de Facebook a sa propre taille (un reel est en hauteur) : on le met à l’échelle de l’écran de la vedette.
 function fit(){const b=$('fcx'),d=b.querySelector('.fb-video'),f=d?.querySelector('iframe');if(f){fitRO.observe(f);d.style.setProperty('--fs',Math.min(b.clientWidth/(f.offsetWidth||270),b.clientHeight/(f.offsetHeight||480)))}}
@@ -736,7 +739,7 @@ for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventL
 const canSwap=()=>!!cur&&!!trackId(cur)&&(!!lessonId(cur)||isReel(cur))&&api!==false;
 function swap(){if(!canSwap())return;
  if(!artV){tutoAt=nowAt();artV=true;son='artiste';play(cur,true)}
- else{artV=false;son='tuto';play(cur,true,tutoAt??undefined);if(vis==='fb'&&!fbAct){if(F)return fbAsk(null);fbWish=true}}
+ else{artV=false;son='tuto';play(cur,true,tutoAt??undefined);if(vis==='fb'){if(!fbAct){if(F)return fbAsk(null);fbWish=true}else guard()}}
  applyAudio()}
 $('bsrc').onclick=swap;
 let hT,mx=-1,my=-1,still=null;   // still : où était la souris quand la page de la leçon ou le formulaire s’est fermé; tant qu’elle n’a pas bougé, la tuile dessous ne prend pas la vedette
@@ -896,7 +899,7 @@ if(/[?&]diag\b/.test(location.search)){window.__dl=[];addEventListener('error',e
  const yn=x=>x?'oui':'non';
  setInterval(()=>{let fp='-',fm='-',ys='-',ss='-';try{if(F){fp=(+F.getCurrentPosition()).toFixed(1);fm=yn(F.isMuted())}}catch{}try{if(P&&ready)ys=P.getPlayerState()+(P.isMuted()?' muet':' son')}catch{}try{if(S&&sready)ss=S.getPlayerState()+(S.isMuted()?' muet':' son')}catch{}
   const fr=$('fcx').querySelector('iframe');
-  b.textContent='DIAGNOSTIC v4 — '+navigator.userAgent.replace(/Mozilla\/5\.0 |AppleWebKit\S+ |\(KHTML, like Gecko\) /g,'').slice(0,110)+'\n'+
+  b.textContent='DIAGNOSTIC v5 — '+navigator.userAgent.replace(/Mozilla\/5\.0 |AppleWebKit\S+ |\(KHTML, like Gecko\) /g,'').slice(0,110)+'\n'+
    'leçon : '+(cur?cur.k:'-')+' · écran='+vis+' · son='+son+' · page leçon='+yn(isGrand())+' · attente toucher='+yn(direct)+'\n'+
    'Facebook : module='+(fbApi===true?'chargé':fbApi===false?'BLOQUÉ':'en cours')+' · lecteur='+yn(F)+' · cadre='+(fr?fr.offsetWidth+'x'+fr.offsetHeight:'aucun')+' · touché='+yn(fbAct)+' · pause page='+yn(fbPaused)+' · position='+fp+' · muet='+fm+'\n'+
    'YouTube : module='+(api===true?'chargé':api===false?'BLOQUÉ':'en cours')+' · tuto='+ys+' · chanson='+ss+' · focus='+(document.activeElement?.id||document.activeElement?.tagName)+'\n'+__dl.join('\n')},500)}
