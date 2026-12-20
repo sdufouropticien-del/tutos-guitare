@@ -4,7 +4,7 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 
 ## Commandes
 
-- **Clic sur une tuile**, sur « Lire la leçon », sur « Agrandir », sur la petite bande ou sur un segment : la **page de la leçon** s'ouvre et prend tout l'écran (pas la vidéo seule), sous le même en-tête que l'accueil. À gauche : le titre, la progression en grandes étoiles, puis les segments. À droite : la vidéo, et dessous la barre de lecture, la chanson de l'artiste et les boutons « Lire le tuto » et « Vidéo de l'artiste ».
+- **Clic sur une tuile**, sur « Lire la leçon », sur « Agrandir », ou sur la petite bande : la **page de la leçon** s'ouvre et prend tout l'écran (pas la vidéo seule), sous le même en-tête que l'accueil. À gauche : le titre, la progression en grandes étoiles, puis les segments. À droite : la vidéo, et dessous la barre de lecture, la chanson de l'artiste et les boutons « Lire le tuto » et « Vidéo de l'artiste ».
 - **« Lire »** (petite bande) ou **« Lire le tuto »** (page de la leçon, ou un clic sur la vidéo) : le tuto joue avec son propre son, du début, sans rien agrandir; la chanson de l'artiste se tait. Le même bouton devient « Pause ». Pendant qu'un tuto joue avec son dans la petite bande, survoler une autre tuile ne le remplace pas.
 - **F** : la vidéo seule en plein écran, avec les commandes de YouTube (barre de progression, vitesse); **F** ou « Quitter le plein écran » pour revenir.
 - Clic sur la vedette du haut ou touche **M** : remettre ou couper le son.
@@ -21,7 +21,7 @@ Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y a
 
 ## Segments, étoiles et thermomètre
 
-- La bande montre les **segments** de la leçon : chacun est un bouton avec son moment de départ (un clic y mène, dans la page de la leçon, avec le son du tuto) et une **étoile** à cocher quand il est appris.
+- La bande montre les **segments** de la leçon : chacun est un lien avec son moment de départ (un clic ouvre le tuto sur son site, dans un nouvel onglet : sur YouTube, au moment du segment; sur Facebook, au début de la vidéo; la vidéo de la page se met en pause) et une **étoile** à cocher quand il est appris.
 - Le **thermomètre** (sur la bande et sur la tuile) avance avec les étoiles; quand toutes sont cochées, la leçon est marquée « Appris ».
 - **Catégories de progression** : une vidéo paraît aussi, en plus de sa catégorie, dans « Début de progression » (1 ou 2 étoiles sur 5), « Progression avancée » (3 ou 4) ou « Progression terminée » (toutes). Avec un autre nombre d'étoiles, c'est la même proportion : moins de la moitié, la moitié ou plus, toutes. Une vidéo sans étoile n'est dans aucune des trois; un niveau vide n'est pas affiché.
 - Sans segments, la leçon a **5 étoiles** à cocher selon sa progression. Dans la page de la leçon, « Ma progression » montre de grandes étoiles : cinq, ou une par segment.

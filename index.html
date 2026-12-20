@@ -56,10 +56,10 @@ html{scroll-padding-top:calc(var(--hh) + 16px)}
 #segs ul{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .sg{flex:none;display:inline-flex;align-items:center;height:32px;border-radius:9999px;background:var(--s);border:1px solid var(--line)}
 .sg.ok{border-color:rgba(245,197,66,.55)}
-.sg button{height:100%;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center}
+.sg button,.sg a{height:100%;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:inherit;text-decoration:none}
 .sk{width:34px;padding:0;color:var(--meta);border-radius:9999px}.sk[aria-pressed=true],.note [aria-pressed=true]{color:var(--gold)}.sk svg,.note svg{width:18px;height:18px}
 .sj{gap:6px;padding:0 12px 0 2px;font-size:13px;font-weight:600;max-width:240px;border-radius:9999px}.sj:hover span{text-decoration:underline}
-.sj time{flex:none;color:var(--meta);font-variant-numeric:tabular-nums}.sj span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sj::after{content:'↗';flex:none;color:var(--meta);margin-left:auto}.sj time{flex:none;color:var(--meta);font-variant-numeric:tabular-nums}.sj span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sx{display:none!important}
 .note{display:flex;align-items:center;gap:2px}.note button{width:34px;height:32px;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--meta);display:grid;place-items:center}
 .note small{display:none;margin-left:8px;font-size:13px;color:var(--meta)}
@@ -557,9 +557,11 @@ const prog=v=>{const s=segsOf(v);return s.length?[s.filter(x=>x.ok).length,s.len
 const thermo=v=>{const[a,b]=prog(v),d=a>=b;return`<span class="th${d?' done':''}"><span class="thermo" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="${b}" aria-valuenow="${a}"><i style="width:${Math.round(a/b*100)}%"></i></span><small>${d?'Appris':a+'/'+b}</small></span>`};
 // Étoile qui vient d’être cochée : elle fait un petit bond.
 let popSel='';
+// Lien d’un segment : le tuto sur son site, au moment du segment (YouTube); ailleurs, le site n’offre pas de moment : la vidéo s’ouvre au début.
+const segUrl=(v,t)=>{const i=ytId(v.url);return i?'https://www.youtube.com/watch?v='+i+'&t='+Math.floor(t)+'s':v.url};
 function segUI(v){$('bth').innerHTML=$('hth').innerHTML=thermo(v);
  const box=$('segs'),pg=$('prog'),a=document.activeElement,host=a&&[box,pg].find(x=>x.contains(a)),key=host?['ok','j','x','n'].filter(x=>a.dataset[x]!=null).map(x=>`[data-${x}="${a.dataset[x]}"]`)[0]:'',ul=box.firstElementChild,pos=ul?[ul.scrollLeft,box.scrollTop]:[0,0],s=segsOf(v),[n,m]=prog(v),d=n>=m;
- box.innerHTML=s.length?`<ul aria-label="Segments à apprendre">${s.map((x,i)=>`<li class="sg${x.ok?' ok':''}"><button class="sk" type="button" data-ok="${i}" aria-pressed="${!!x.ok}" aria-label="${x.ok?'Retirer l’étoile':'Cocher l’étoile'} : ${esc(x.nom)}">${I(STAR)}</button><button class="sj" type="button" data-j="${i}" aria-label="Aller à ${mmss(x.t)} : ${esc(x.nom)}"><time>${mmss(x.t)}</time><span>${esc(x.nom)}</span></button><button class="sx" type="button" data-x="${i}" aria-label="Effacer le segment : ${esc(x.nom)}">${I(TRASH)}</button></li>`).join('')}</ul>`
+ box.innerHTML=s.length?`<ul aria-label="Segments à apprendre">${s.map((x,i)=>`<li class="sg${x.ok?' ok':''}"><button class="sk" type="button" data-ok="${i}" aria-pressed="${!!x.ok}" aria-label="${x.ok?'Retirer l’étoile':'Cocher l’étoile'} : ${esc(x.nom)}">${I(STAR)}</button><a class="sj" data-j="${i}" href="${esc(segUrl(v,x.t))}" target="_blank" rel="noopener" aria-label="Ouvrir le tuto${src(v.url)?' sur '+esc(src(v.url)):''}${ytId(v.url)?' à '+mmss(x.t):''} : ${esc(x.nom)} (nouvel onglet)"><time>${mmss(x.t)}</time><span>${esc(x.nom)}</span></a><button class="sx" type="button" data-x="${i}" aria-label="Effacer le segment : ${esc(x.nom)}">${I(TRASH)}</button></li>`).join('')}</ul>`
   :`<div class="note" role="group" aria-label="Ma progression sur 5 étoiles">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n<=(v.note|0)}" aria-label="${n} étoile${n>1?'s':''} sur 5">${I(STAR)}</button>`).join('')}</div>`;
  // Page de la leçon : les grandes étoiles (une par segment, sinon cinq), le compte et le thermomètre.
  pg.className=d?'done':'';pg.style.setProperty('--sz',(m<=5?60:m<=8?46:m<=24?38:30)+'px');
@@ -718,9 +720,8 @@ const fsReq=el=>{try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)
 // Plein écran de la vidéo seule (touche F, tuile, segment).
 function full(on){const f=fsEl()===$('scr');if(f&&on!==true)fsExit();else if(!f&&on!==false)fsReq($('scr'))}
 // Ouvrir la leçon : c’est la bande qui prend tout l’écran (pas la vidéo seule). Toutes les tuiles y mènent, même celles dont
-// la vidéo ne peut pas jouer ici (l’écran montre alors l’image et le bouton « Ouvrir la vidéo »). Avec un moment (clic sur un segment),
-// la leçon y saute et son propre son joue; sinon c’est la trame de l’artiste. Faux si la leçon ne peut pas jouer ici.
-function watch(v,at){if(!inPage(v)&&at!=null)return false;const closed=band0;band0=false;feat=v.k;hero(v,true);const back=artV&&at!=null&&cur?.k===v.k;if(back)artV=false;play(v,back||closed,at);setGrand(true);if(at!=null&&vis!=='track'){if(vis==='fb'&&!fbAct){if(F)fbAsk(at);else fbWish=true}else{son='tuto';applyAudio()}}return true}
+// la vidéo ne peut pas jouer ici (l’écran montre alors l’image et le bouton « Ouvrir la vidéo »). La trame de l’artiste joue.
+function watch(v){const closed=band0;band0=false;feat=v.k;hero(v,true);play(v,closed);setGrand(true);return true}
 $('tap').onclick=()=>{compact()?setGrand(true):isGrand()?lesson():sound()};
 $('bgo').onclick=lesson;
 $('fx').onclick=()=>full(false);
@@ -771,7 +772,7 @@ $('band').addEventListener('click',e=>{const b=e.target.closest('[data-ok],[data
   if('ok' in d){s[d.ok].ok=!s[d.ok].ok;if(s[d.ok].ok)popSel=`[data-ok="${d.ok}"]`;setSegs(v,s)}
   else if('x' in d){const[gone]=s.splice(d.x,1);setSegs(v,s);toast('Segment effacé.',()=>{const n=list().find(x=>x.k===v.k);if(n)setSegs(n,[...segsOf(n),gone])})}
   else if('n' in d){const n=+d.n===(v.note|0)?+d.n-1:+d.n;if(n>(v.note|0))popSel=`[data-n="${n}"]`;save(v.k,{note:n})}
-  else if(!watch(v,s[d.j].t))window.open(v.url,'_blank','noopener');
+  else if(son!=='off'&&playing())pause(); // segment : le lien ouvre le tuto sur son site; la vidéo de la page se met en pause
   return}
  if(e.target.closest('a,button,input,form,#bson')||grand0)return;setGrand(true)});
 // Coller la liste des chapitres copiée de YouTube (« 0:00 Intro », « Refrain - 1:25 »…) : tous les segments se créent d’un coup.
