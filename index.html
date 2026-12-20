@@ -601,7 +601,7 @@ function pill(){const G=isGrand(),on=mainSon()&&playing(),what=vis==='track'?'la
  $('bgo').firstElementChild.firstElementChild.setAttribute('d',on?PAUSE:PLAY);$('bgo').lastElementChild.textContent=on?'Pause':G?`Lire ${what}`:'Lire';$('bgo').setAttribute('aria-label',on?'Mettre en pause':`Lire ${what} avec son`);$('bgo').hidden=!['yt','fb','track'].includes(vis)||vis==='fb'&&!F;
  if(cur){$('fopen').href=cur.url;$('fopen').textContent=G?'Ouvrir le tuto sur '+src(cur.url)+' ↗':'Ouvrir la vidéo'}
  const t=cur&&trackId(cur);$('sw').hidden=!t||vis==='track';$('bsrc').hidden=!canSwap();$('bsrc').lastElementChild.textContent=artV?'Vidéo du tuto':'Vidéo de l’artiste';$('bsrc').setAttribute('aria-label',artV?'Revenir à la vidéo du tuto dans l’espace vidéo':'Voir la vidéo de l’artiste dans l’espace vidéo');
- $('sl').textContent=!cur?'':vis==='out'?'Cette leçon ne joue pas dans la page : touche « Ouvrir la vidéo ».':artV&&vis==='track'?'Sa vidéo joue à l’écran, avec le son.':t?[cur.partie&&cur.partie[0].toUpperCase()+cur.partie.slice(1),cur.debut!=null&&cur.fin!=null&&`${mmss(cur.debut)} à ${mmss(cur.fin)}`].filter(Boolean).join(' · ')||'La chanson de l’artiste, en boucle.':'Pas de trame de l’artiste pour ce tuto : c’est le son du tuto qui joue.'}
+ $('sl').textContent=!cur?'':vis==='out'?'Cette leçon ne joue pas dans la page : touche « Ouvrir la vidéo ».':artV&&vis==='track'?'Sa vidéo joue à l’écran, avec le son.':t?[cur.partie&&cur.partie[0].toUpperCase()+cur.partie.slice(1),cur.debut!=null&&cur.fin!=null&&`${mmss(cur.debut)} à ${mmss(cur.fin)}`].filter(Boolean).join(' · ')||'Touche « Vidéo de l’artiste » pour la voir.':'Pas de trame de l’artiste pour ce tuto : c’est le son du tuto qui joue.'}
 function out(v,why){vis='out';try{P?.stopVideo?.()}catch{}$('open').href=v.url;mode('out',why)}
 // Le son suit l’état voulu : la trame de l’artiste (deuxième lecteur), le tuto, ou rien.
 function applyAudio(){const v=cur;if(!v)return;if(direct&&!mainSon())setDirect(false);
@@ -696,7 +696,14 @@ function lesson(){dlog('bouton Lire ('+vis+')');if(cur&&vis==='wait'){son='tuto'
  const first=!mainSon();son=vis==='track'?'artiste':'tuto';applyAudio();
  try{if(vis==='fb'){if(F){fbCmd=Date.now();fbLive=false;if(first)F.seek(0);F.play();fbPaused=false}}else if(liveYt()){if(first)P.seekTo(loop?.startSeconds||0,true);P.playVideo()}}catch{}
  guard();pill()}
-function sound(){if(!cur)return;const to=son==='off'?(vis==='track'||isGrand()&&trackId(cur)?'artiste':'tuto'):'off';if(to==='tuto'&&vis==='fb'&&F&&!fbAct)return fbAsk(null);son=to;applyAudio()}
+// Arrivée dans la page de la leçon : le tuto part du début avec son propre son (le bouton « Vidéo de l’artiste » reste offert).
+// S’il jouait déjà avec son dans la petite bande, il continue. Un reel Facebook jamais touché demande d’abord un toucher
+// dans la vidéo (règle de Facebook). Si la leçon ne peut pas jouer ici, c’est la chanson de l’artiste qui joue.
+function arrive(){if(!cur||son==='tuto')return;
+ if(vis==='fb'){son='off';if(!F){fbWish=true;return}if(!fbAct)return fbAsk(0);son='tuto';fbCmd=Date.now();fbLive=false;try{F.seek(0);F.play();fbPaused=false}catch{}return guard()}
+ son=vis==='yt'||vis==='wait'?'tuto':'artiste';
+ if(vis==='yt'){try{if(liveYt()){P.seekTo(loop?.startSeconds||0,true);P.playVideo()}}catch{}guard()}}
+function sound(){if(!cur)return;const to=son==='off'?(vis==='track'||isGrand()&&vis==='out'&&trackId(cur)?'artiste':'tuto'):'off';if(to==='tuto'&&vis==='fb'&&F&&!fbAct)return fbAsk(null);son=to;applyAudio()}
 function pause(){let on=true;if(vis==='fb'){if(!F)return sound();if(direct&&!fbAct)return;fbCmd=Date.now();try{fbPaused?F.play():F.pause()}catch{}on=fbPaused;fbPaused=!fbPaused}else if(liveYt()){on=P.getPlayerState()!==1;on?P.playVideo():P.pauseVideo()}else return;
  if(S&&sready&&son==='artiste'&&vis!=='track')try{on?S.playVideo():S.pauseVideo()}catch{}
  pill()}
@@ -754,11 +761,11 @@ const setGrand=g=>{grand0=g;if(g){band0=false;if(cur)feat=cur.k;if(!fsEl())fsReq
 function mini(){const g=document.body.classList.contains('grid-view'),would=!$('hero').hidden&&(g||$('hero').getBoundingClientRect().bottom<hdr.getBoundingClientRect().bottom+parseFloat(getComputedStyle(root).getPropertyValue('--bh'))+16);
  if($('hero').hidden)grand0=false;if(!would&&!grand0)band0=false;
  document.body.classList.toggle('mini',(would||grand0)&&!band0);document.body.classList.toggle('grand',grand0&&!band0);document.body.classList.toggle('noband',band0);document.body.classList.toggle('canband',would);
- // La bande s’agrandit : la trame de l’artiste part (sinon le son du tuto). Elle rapetisse : le son se coupe.
+ // La bande s’agrandit : le tuto part avec son propre son (voir arrive). Elle rapetisse : le son se coupe.
  const G=isGrand();if(G!==wasGrand){for(const e of [document.querySelector('#hero .copy'),$('head'),$('tabs'),$('rows'),$('none'),document.querySelector('footer'),$('breopen')])e.inert=G;
   if(G){openedAt=Date.now();const t=[$('tap'),$('bgo'),$('bt')].find(e=>e.offsetParent),a=document.activeElement;if(!a||!$('band').contains(a)||!a.offsetParent)t?.focus({preventScroll:true})}
   else{still=[mx,my];try{if(vis==='fb'){if(F&&fbPaused){if(!fbAct)F.mute();F.play();fbPaused=false}}else if(liveYt()&&P.getPlayerState()===2)P.playVideo()}catch{}const a=document.activeElement;if(!a||a===document.body||a.closest('#band,#scr,header'))(cur&&document.querySelector('#rows .tile'+sel('k',cur.k)))?.focus({preventScroll:true})}
-  wasGrand=G;if(!G)fbWish=false;son=G?(son==='tuto'?'tuto':'artiste'):'off';if(!G&&artV&&cur){artV=false;play(cur,true)}applyAudio();if(!G&&fsEl()===root)leaveFs()}
+  wasGrand=G;if(G)arrive();else{fbWish=false;son='off'}if(!G&&artV&&cur){artV=false;play(cur,true)}applyAudio();if(!G&&fsEl()===root)leaveFs()}
  const cls=document.body.className;if(cls!==lastCls){lastCls=cls;pill()}}
 // Rouvrir la bande : bouton « Vedette », ou continuer à défiler après l’avoir fermée.
 let closeY=0;
@@ -824,7 +831,7 @@ function draw(){
  else{const fav=all.filter(v=>v.fav),seen=all.filter(v=>v.seen).sort((a,b)=>b.seen-a.seen).slice(0,8);
   R=[['Mes favoris',fav,0,1],['Regardées récemment',seen,0,1],...N.map(c=>[c,all.filter(v=>inCat(v,c)),1,1]),...C.map(c=>[c,all.filter(v=>inCat(v,c)),1])]}
  R=R.filter(r=>r[1].length);
- document.body.className=grid?'grid-view':'home';
+ document.body.className=(grid?'grid-view':'home')+(document.body.classList.contains('direct')?' direct':'');   // « direct » (le clic passe à la vidéo) doit survivre au réaffichage
  $('head').hidden=!grid||!R.length;if(grid&&R.length){$('pt').textContent=R[0][0];$('pn').textContent=nb(R[0][1].length)}
  $('rows').innerHTML=R.map(([c,v,go,mixed])=>`<section>${grid?'':`<div class="rh"><h2>${esc(c)}</h2><small>${nb(v.length)}</small>${go?`<button class="bt" tabindex="-1" data-go="${esc(c)}">Tout voir</button>`:''}<button class="b3 ar" tabindex="-1" data-s="-1" aria-label="Reculer dans ${esc(c)}">${I('M15 5l-7 7 7 7')}</button><button class="b3 ar" tabindex="-1" data-s="1" aria-label="Avancer dans ${esc(c)}">${I('M9 5l7 7-7 7')}</button></div>`}<ul class="row${grid?' grid':''}" data-c="${esc(c)}"${grid?` aria-label="${esc(c)}"`:''}>${v.map(x=>tile(x,mixed)).join('')}</ul></section>`).join('');
  document.querySelectorAll('.row').forEach(r=>r.scrollLeft=pos[r.dataset.c]||0);
@@ -900,7 +907,7 @@ if(/[?&]diag\b/.test(location.search)){window.__dl=[];addEventListener('error',e
  const yn=x=>x?'oui':'non';
  setInterval(()=>{let fp='-',fm='-',ys='-',ss='-';try{if(F){fp=(+F.getCurrentPosition()).toFixed(1);fm=yn(F.isMuted())}}catch{}try{if(P&&ready)ys=P.getPlayerState()+(P.isMuted()?' muet':' son')}catch{}try{if(S&&sready)ss=S.getPlayerState()+(S.isMuted()?' muet':' son')}catch{}
   const fr=$('fcx').querySelector('iframe');
-  b.textContent='DIAGNOSTIC v5 — '+navigator.userAgent.replace(/Mozilla\/5\.0 |AppleWebKit\S+ |\(KHTML, like Gecko\) /g,'').slice(0,110)+'\n'+
+  b.textContent='DIAGNOSTIC v6 — '+navigator.userAgent.replace(/Mozilla\/5\.0 |AppleWebKit\S+ |\(KHTML, like Gecko\) /g,'').slice(0,110)+'\n'+
    'leçon : '+(cur?cur.k:'-')+' · écran='+vis+' · son='+son+' · page leçon='+yn(isGrand())+' · attente toucher='+yn(direct)+'\n'+
    'Facebook : module='+(fbApi===true?'chargé':fbApi===false?'BLOQUÉ':'en cours')+' · lecteur='+yn(F)+' · cadre='+(fr?fr.offsetWidth+'x'+fr.offsetHeight:'aucun')+' · touché='+yn(fbAct)+' · pause page='+yn(fbPaused)+' · position='+fp+' · muet='+fm+'\n'+
    'YouTube : module='+(api===true?'chargé':api===false?'BLOQUÉ':'en cours')+' · tuto='+ys+' · chanson='+ss+' · focus='+(document.activeElement?.id||document.activeElement?.tagName)+'\n'+__dl.join('\n')},500)}

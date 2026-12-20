@@ -1,6 +1,6 @@
 # Mes tutos de guitare
 
-Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y arrive au clavier), la vedette joue **la leçon, sans son**. Quand la bande s'agrandit, **la chanson de l'artiste** joue en trame sonore (sa meilleure partie, en boucle); s'il n'y en a pas, c'est le son de la leçon qui part. Les lecteurs sont ceux de YouTube (API IFrame officielle, adresse youtube-nocookie.com) et de Facebook : aucune vidéo n'est téléchargée ni copiée.
+Ma vidéothèque de leçons de guitare. Quand on survole une carte (ou qu'on y arrive au clavier), la vedette joue **la leçon, sans son**. Quand la bande s'agrandit (page de la leçon), **le tuto part du début avec son propre son**; le bouton « Vidéo de l'artiste » fait jouer la chanson de l'artiste à sa place. Un tuto Facebook jamais touché demande d'abord un clic dans la vidéo (règle de Facebook). Si la leçon ne peut pas jouer dans la page, c'est la chanson de l'artiste qui joue. Les lecteurs sont ceux de YouTube (API IFrame officielle, adresse youtube-nocookie.com) et de Facebook : aucune vidéo n'est téléchargée ni copiée.
 
 ## Commandes
 
